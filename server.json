@@ -2,17 +2,17 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.Timothymycompc/solana-pulse-gateway",
   "title": "Solana Pulse: agent safety layer",
-  "description": "Dry-run Solana txs before agents sign: exact balance changes, intent match, token traps. 25 free/day",
+  "description": "Check Solana txs before signing, token traps, send-address checks. 25 free/day, then x402 USDC",
   "repository": {
     "url": "https://github.com/Timothymycompc/solana-pulse-ai-agent-gateway",
     "source": "github"
   },
-  "version": "0.8.0",
-  "websiteUrl": "https://solana-pulse-gateway-1021990235790.us-central1.run.app/docs/",
+  "version": "0.9.0",
+  "websiteUrl": "https://solana.pulsegateway.dev/",
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://solana-pulse-gateway-1021990235790.us-central1.run.app/mcp"
+      "url": "https://solana.pulsegateway.dev/mcp"
     }
   ]
 }
