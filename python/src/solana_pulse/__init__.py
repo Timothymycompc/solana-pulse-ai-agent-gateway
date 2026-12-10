@@ -18,11 +18,11 @@ import urllib.error
 import urllib.request
 from typing import Any, Optional
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 __all__ = ["PulseClient", "check_before_sign", "check_tx", "tx_matches", "token_safety", "to_base64",
            "PulseError", "PulseBlocked", "PulseUnavailable", "PulsePaymentRequired", "DEFAULT_URL"]
 
-DEFAULT_URL = "https://solana-pulse-gateway-1021990235790.us-central1.run.app"
+DEFAULT_URL = "https://solana.pulsegateway.dev"
 
 
 class PulseError(Exception):

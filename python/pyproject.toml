@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "solana-pulse"
-version = "0.1.0"
+version = "0.1.1"
 description = "Check a Solana transaction before you sign it: dry-run on mainnet, OK / REVIEW / BLOCK with each wallet's SOL and token changes, and confirm a transfer or swap does exactly what you asked."
 readme = "README.md"
 license = "MIT"

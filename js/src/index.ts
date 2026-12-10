@@ -7,8 +7,8 @@
 // No dependencies: uses fetch (Node 18+, browsers, edge runtimes). Each tool gives 25 free calls a day per caller; after
 // that Pulse answers 402 with x402 payment terms. Set PULSE_API_KEY (or pass apiKey) to use a key. "OK" means none of the
 // traps Pulse knows about are present; no check can promise a transaction is safe.
-export const DEFAULT_URL = "https://solana-pulse-gateway-1021990235790.us-central1.run.app";
-export const VERSION = "0.1.0";
+export const DEFAULT_URL = "https://solana.pulsegateway.dev";
+export const VERSION = "0.1.1";
 
 export interface PulseOptions {
   /** Pulse API key. Default: the PULSE_API_KEY environment variable (Node). */
