@@ -3,10 +3,12 @@
 [![Solana Pulse: agent safety layer MCP connector – tool definition quality and endpoint health on Glama](https://glama.ai/mcp/connectors/io.github.Timothymycompc/solana-pulse-gateway/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.Timothymycompc/solana-pulse-gateway)
 [![mcptry](https://mcptry.com/badge/io.github.Timothymycompc/solana-pulse-gateway)](https://mcptry.com/servers/io.github.Timothymycompc/solana-pulse-gateway)
 
+> **Moved (2026-12-10):** the hosted service now runs at **https://solana.pulsegateway.dev** (MCP: `https://solana.pulsegateway.dev/mcp`). The old Google Cloud address is gone. The new gateway has 10 tools: check_tx, tx_matches, token_safety, find_token, rug_check, token_traders, send_check, check_address, read_transaction and read_wallet. Tools from this repo that are not in that list (convert, fee, why_failed and others) are not hosted right now; this code still runs them if you host it yourself. The client packages (npm and PyPI `solana-pulse`, `agentkit-solana-pulse`) point at the new address from 0.1.1.
+
 **Transaction safety for AI agents on Solana.** It checks transactions before an agent signs them, confirms a transaction does exactly what the agent meant, gives token safety verdicts, explains failures, and converts amounts with real on-chain decimals, so agents stop losing money to hallucinated values.
 
-- **Add it to your AI in a minute** (Claude, ChatGPT, Cursor, VS Code, Codex and more): step-by-step on the [Connect page](https://solana-pulse-gateway-1021990235790.us-central1.run.app/docs/connect)
-- Live: https://solana-pulse-gateway-1021990235790.us-central1.run.app
+- **Add it to your AI in a minute** (Claude, ChatGPT, Cursor, VS Code, Codex and more): step-by-step on the [Connect page](https://solana.pulsegateway.dev/#connect)
+- Live: https://solana.pulsegateway.dev
 - MCP endpoint: `POST /mcp` (Streamable HTTP) or `/mcp/sse`
 - Listed in the official MCP Registry as `io.github.Timothymycompc/solana-pulse-gateway`
 - Open source (MIT) and free to use: every tool gives 25 free calls a day
@@ -50,7 +52,7 @@ Since 2026-09-15 Solana has version 1 transactions (41.9% of non-vote transactio
 | [taurvia](https://github.com/antonpiat/taurvia/issues/86) | Version 1 activity shown as a blank "Transaction" | [PR #93](https://github.com/antonpiat/taurvia/pull/93) |
 | [sol-parser-sdk-nodejs](https://github.com/0xfnzero/sol-parser-sdk-nodejs/issues/4) | `parseTransactionFromRpc` failed on version 1 | [PR #5](https://github.com/0xfnzero/sol-parser-sdk-nodejs/pull/5) |
 
-Hitting the error yourself? The [fix page](https://solana-pulse-gateway-1021990235790.us-central1.run.app/fix/transaction-version-not-supported) has the fix for each library, which versions can read version 1 (tested on mainnet), and a live checker.
+Hitting the error yourself? The fix page (fix for each library, which versions read version 1) was on the old address and is not hosted right now; the issues and PRs above show each fix.
 
 ## Tools
 
@@ -87,25 +89,25 @@ Every tool documents each input (with how to get it) and each returned field (wi
 HTTP:
 
 ```bash
-curl -X POST https://solana-pulse-gateway-1021990235790.us-central1.run.app/api/tools/convert \
-  -H 'content-type: application/json' -d '{"token":"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v","amount":"5"}'
+curl -X POST https://solana.pulsegateway.dev/api/tools/token_safety \
+  -H 'content-type: application/json' -d '{"token":"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"}'
 ```
 
-MCP, at `https://solana-pulse-gateway-1021990235790.us-central1.run.app/mcp`:
+MCP, at `https://solana.pulsegateway.dev/mcp`:
 
 - **Claude** (claude.ai and the Claude apps): Customize, Connectors, Add custom connector, paste the URL, choose No sign in.
-- **Claude Code**: `claude mcp add --transport http solana-pulse https://solana-pulse-gateway-1021990235790.us-central1.run.app/mcp`
+- **Claude Code**: `claude mcp add --transport http solana-pulse https://solana.pulsegateway.dev/mcp`
 - **ChatGPT** (web, developer mode on Business, Enterprise, Edu or Pro): ChatGPT Plugins, plus button, Add custom MCP server, paste the URL, Authentication: No authentication, Create as a plugin.
-- **Gemini CLI**: `gemini mcp add -s user --transport http solana-pulse https://solana-pulse-gateway-1021990235790.us-central1.run.app/mcp`
-- **Antigravity** (replaced Gemini CLI for free and Google One accounts): in `~/.gemini/config/mcp_config.json`, `{ "mcpServers": { "solana-pulse": { "serverUrl": "https://solana-pulse-gateway-1021990235790.us-central1.run.app/mcp" } } }`
-- **Cursor** (`~/.cursor/mcp.json`) and most other clients that take a URL: `{ "mcpServers": { "solana-pulse": { "url": "https://solana-pulse-gateway-1021990235790.us-central1.run.app/mcp" } } }`
-- **VS Code** (Copilot): `code --add-mcp '{"name":"solana-pulse","type":"http","url":"https://solana-pulse-gateway-1021990235790.us-central1.run.app/mcp"}'`, or `.vscode/mcp.json` with `servers` and `"type": "http"`
-- **Windsurf** (`~/.codeium/windsurf/mcp_config.json`): `{ "mcpServers": { "solana-pulse": { "serverUrl": "https://solana-pulse-gateway-1021990235790.us-central1.run.app/mcp" } } }`
-- **Cline** (`cline_mcp_settings.json`): `{ "mcpServers": { "solana-pulse": { "type": "streamableHttp", "url": "https://solana-pulse-gateway-1021990235790.us-central1.run.app/mcp" } } }`
-- **Codex CLI**: `codex mcp add solana-pulse --url https://solana-pulse-gateway-1021990235790.us-central1.run.app/mcp`
-- **Zed** (settings.json): `{ "context_servers": { "solana-pulse": { "url": "https://solana-pulse-gateway-1021990235790.us-central1.run.app/mcp" } } }`
-- **OpenCode** (`opencode.json`): `{ "mcp": { "solana-pulse": { "type": "remote", "url": "https://solana-pulse-gateway-1021990235790.us-central1.run.app/mcp" } } }`
-- **ElizaOS and Coinbase AgentKit**: `npm install elizaos-plugin-solana-pulse` / `npm install agentkit-solana-pulse` (see [Check before you sign](#check-before-you-sign-in-one-line)); more setup on the [Connect page](https://solana-pulse-gateway-1021990235790.us-central1.run.app/docs/connect).
+- **Gemini CLI**: `gemini mcp add -s user --transport http solana-pulse https://solana.pulsegateway.dev/mcp`
+- **Antigravity** (replaced Gemini CLI for free and Google One accounts): in `~/.gemini/config/mcp_config.json`, `{ "mcpServers": { "solana-pulse": { "serverUrl": "https://solana.pulsegateway.dev/mcp" } } }`
+- **Cursor** (`~/.cursor/mcp.json`) and most other clients that take a URL: `{ "mcpServers": { "solana-pulse": { "url": "https://solana.pulsegateway.dev/mcp" } } }`
+- **VS Code** (Copilot): `code --add-mcp '{"name":"solana-pulse","type":"http","url":"https://solana.pulsegateway.dev/mcp"}'`, or `.vscode/mcp.json` with `servers` and `"type": "http"`
+- **Windsurf** (`~/.codeium/windsurf/mcp_config.json`): `{ "mcpServers": { "solana-pulse": { "serverUrl": "https://solana.pulsegateway.dev/mcp" } } }`
+- **Cline** (`cline_mcp_settings.json`): `{ "mcpServers": { "solana-pulse": { "type": "streamableHttp", "url": "https://solana.pulsegateway.dev/mcp" } } }`
+- **Codex CLI**: `codex mcp add solana-pulse --url https://solana.pulsegateway.dev/mcp`
+- **Zed** (settings.json): `{ "context_servers": { "solana-pulse": { "url": "https://solana.pulsegateway.dev/mcp" } } }`
+- **OpenCode** (`opencode.json`): `{ "mcp": { "solana-pulse": { "type": "remote", "url": "https://solana.pulsegateway.dev/mcp" } } }`
+- **ElizaOS and Coinbase AgentKit**: `npm install elizaos-plugin-solana-pulse` / `npm install agentkit-solana-pulse` (see [Check before you sign](#check-before-you-sign-in-one-line)); more setup on the [Connect page](https://solana.pulsegateway.dev/#connect).
 
 Solana Agent Kit (SendAI): a plugin in [`agent-kit/`](agent-kit/README.md) ([`solana-agent-kit-plugin-pulse`](https://www.npmjs.com/package/solana-agent-kit-plugin-pulse) on npm) turns each tool into an action (`PULSE_CHECK_TX`, `PULSE_TOKEN_SAFETY`, ...) and a method (`agent.methods.pulseCheckTx(agent, { tx })`). Its tool list is generated from the same registry (`npm run agent-kit`), and `tests/agent-kit.test.ts` fails if it falls behind.
 
