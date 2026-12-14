@@ -1,7 +1,7 @@
 // Calls one Solana Pulse tool over HTTPS. Settings come from the provider's config or the environment (PULSE_API_KEY,
 // PULSE_URL). Without a key each tool gives 25 free calls a day; past that Pulse answers 402 and this returns the x402
 // payment terms instead of throwing.
-export const DEFAULT_URL = "https://solana-pulse-gateway-1021990235790.us-central1.run.app";
+export const DEFAULT_URL = "https://solana.pulsegateway.dev";
 export const PACKAGE_VERSION = "0.1.0";
 
 export interface PulseConfig {

@@ -29,7 +29,7 @@ __all__ = ["PulseClient", "check_before_sign", "check_tx", "tx_matches", "token_
            "PulseError", "PulseBlocked", "PulseUnavailable", "PulsePaymentRequired", "PulsePaymentRefused",
            "DEFAULT_URL"]
 
-DEFAULT_URL = "https://solana-pulse-gateway-1021990235790.us-central1.run.app"
+DEFAULT_URL = "https://solana.pulsegateway.dev"
 
 
 def to_base64(tx: Any) -> str:

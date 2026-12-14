@@ -4,7 +4,7 @@
 // Anything else, including Pulse being unreachable or out of free calls, means "don't sign" (fail closed).
 // Same file in every template (templates/shared/pulse-guard.ts is the original; a test keeps the copies identical).
 
-export const PULSE_URL = (process.env.PULSE_URL || "https://solana-pulse-gateway-1021990235790.us-central1.run.app").replace(/\/$/, "");
+export const PULSE_URL = (process.env.PULSE_URL || "https://solana.pulsegateway.dev").replace(/\/$/, "");
 
 export type Expected =
   | { action?: "transfer"; token: string; amount: string; to: string; from?: string }

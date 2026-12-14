@@ -10,7 +10,7 @@
 import type { PayOptions } from "./pay";
 export type { PayOptions } from "./pay";
 
-export const DEFAULT_URL = "https://solana-pulse-gateway-1021990235790.us-central1.run.app";
+export const DEFAULT_URL = "https://solana.pulsegateway.dev";
 export const VERSION = "0.1.0";
 
 export interface PulseOptions {
