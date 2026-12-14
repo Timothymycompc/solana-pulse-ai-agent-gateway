@@ -1,0 +1,81 @@
+name: Gateway check
+
+# Looks at https://solana.pulsegateway.dev/health from outside every 10 minutes (GitHub may run it later than that).
+# Alerts once when it goes down, again every 6 hours while it stays down, and once when it's back. An alert is a failed
+# run, which GitHub emails to the owner, and a Telegram message when the two ALERT secrets are set.
+on:
+  schedule:
+    - cron: "3,13,23,33,43,53 * * * *"
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Check another address instead (to test the alert)
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gateway-check
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Last known state
+        uses: actions/cache/restore@v4
+        with:
+          path: state.json
+          key: gateway-state-${{ github.event.inputs.url && 'test' || 'live' }}-${{ github.run_id }}
+          restore-keys: gateway-state-${{ github.event.inputs.url && 'test' || 'live' }}-
+      - name: Check
+        id: check
+        env:
+          URL: ${{ github.event.inputs.url || 'https://solana.pulsegateway.dev/health' }}
+          ALERT_BOT_TOKEN: ${{ secrets.ALERT_BOT_TOKEN }}
+          ALERT_CHAT_ID: ${{ secrets.ALERT_CHAT_ID }}
+        run: |
+          cat > check.mjs <<'JS'
+          import fs from "node:fs";
+          const { URL: url, ALERT_BOT_TOKEN: bot, ALERT_CHAT_ID: chat, GITHUB_OUTPUT } = process.env;
+          const wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
+          const look = async () => {
+            try {
+              const r = await fetch(url, { signal: AbortSignal.timeout(20_000) });
+              const b = await r.json().catch(() => ({}));
+              if (r.status !== 200 || b.ok !== true) return `answered ${r.status}${b.db === false ? ", database down" : ""}`;
+              return b.backup === "late" ? "late" : "";
+            } catch (e) { return `no answer (${e.cause?.code ?? e.name})`; }
+          };
+          // Three tries a minute apart, so one slow moment or a restart isn't an alert.
+          let bad = await look();
+          for (let i = 0; i < 2 && bad && bad !== "late"; i++) { await wait(60); bad = await look(); }
+          const now = Date.now();
+          const was = fs.existsSync("state.json") ? JSON.parse(fs.readFileSync("state.json", "utf8")) : { state: "up", since: now, told: 0 };
+          const state = bad === "late" ? "backup late" : bad ? "down" : "up";
+          const changed = state !== was.state, nag = state !== "up" && now - was.told > 6 * 3600_000;
+          const mins = Math.round((now - was.since) / 60_000);
+          let text = "";
+          if (state === "down" && (changed || nag)) text = `Pulse Gateway is DOWN: ${bad}.${changed ? "" : ` Down for about ${mins} minutes.`} ${url}`;
+          if (state === "backup late" && (changed || nag)) text = "Pulse Gateway is up, but the nightly database copy hasn't left the server in over 36 hours.";
+          if (state === "up" && changed) text = `Pulse Gateway is OK again after about ${mins} minutes (it was: ${was.state}).`;
+          console.log(`${state}${bad ? ` (${bad})` : ""}; before: ${was.state}. ${text || "Nothing to tell."}`);
+          if (text && bot && chat) {
+            const r = await fetch(`https://api.telegram.org/bot${bot}/sendMessage`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: chat, text }) }).catch(() => null);
+            console.log(r?.ok ? "Telegram told." : "Telegram message did NOT go through.");
+          }
+          if (changed || text) fs.writeFileSync("state.json", JSON.stringify({ state, since: changed ? now : was.since, told: text ? now : was.told }));
+          fs.appendFileSync(GITHUB_OUTPUT, `save=${Boolean(changed || text)}\nfail=${Boolean(text) && state !== "up"}\n`);
+          if (text && state !== "up") console.log(`::error::${text}`);
+          JS
+          node check.mjs
+      - name: Remember the state
+        if: steps.check.outputs.save == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: state.json
+          key: gateway-state-${{ github.event.inputs.url && 'test' || 'live' }}-${{ github.run_id }}
+      - name: Alert (a failed run is what GitHub emails)
+        if: steps.check.outputs.fail == 'true'
+        run: exit 1
