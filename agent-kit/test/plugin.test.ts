@@ -76,10 +76,10 @@ test("Pulse's own errors keep their fix; bad input never reaches the network", a
   const pulseServer = await fakePulse(() => ({ status: 400, body: { error: "That isn't a Solana address.", fix: "Pass the token's mint address." } }));
   try {
     const agent = agentFor(pulseServer.url).use(pulse);
-    assert.deepEqual(await (agent.methods as any).pulseWhatsThis(agent, { address: "nope" }), { status: "error", message: "That isn't a Solana address.", fix: "Pass the token's mint address." });
-    const bad = await (agent.methods as any).pulseConvert(agent, { token: "SOL" });
+    assert.deepEqual(await (agent.methods as any).pulseCheckAddress(agent, { address: "nope" }), { status: "error", message: "That isn't a Solana address.", fix: "Pass the token's mint address." });
+    const bad = await (agent.methods as any).pulseSendCheck(agent, { token: "SOL" });
     assert.equal(bad.status, "error");
-    assert.match(bad.message, /amount/);
+    assert.match(bad.message, /to/);
     assert.equal(pulseServer.seen.length, 1);
   } finally {
     pulseServer.close();
@@ -98,7 +98,7 @@ test("transactions can be passed as objects: legacy ones serialize unsigned, ver
 
 test("the actions become Vercel AI and LangChain tools, and a subset plugin carries only what was asked", () => {
   const agent = agentFor("http://127.0.0.1:1").use(createPulsePlugin({ tools: ["check_tx", "token_safety"] }));
-  assert.deepEqual(agent.actions.map((a) => a.name), ["PULSE_CHECK_TX", "PULSE_TOKEN_SAFETY"]);
+  assert.deepEqual(agent.actions.map((a) => a.name), ["PULSE_TOKEN_SAFETY", "PULSE_CHECK_TX"]);
   assert.deepEqual(Object.keys(agent.methods).sort(), ["pulseCheckTx", "pulseTokenSafety"]);
   assert.equal(Object.keys(createVercelAITools(agent, agent.actions)).length, 2);
   assert.equal(createLangchainTools(agent, agent.actions).length, 2);

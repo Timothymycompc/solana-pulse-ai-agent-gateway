@@ -15,19 +15,15 @@ export type PulseTool = (typeof TOOLS)[number]["name"];
 const SIMILES: Record<PulseTool, string[]> = {
   check_tx: ["check transaction before signing", "is this transaction safe", "simulate transaction", "detect drainer", "preflight transaction"],
   tx_matches: ["confirm transaction matches request", "verify transfer amount and recipient", "check swap does what I asked", "intent check"],
-  explain_tx: ["explain transaction", "what did this transaction do", "why did my transaction fail", "transaction details"],
-  fee: ["priority fee", "how much priority fee", "compute unit price", "fee estimate"],
+  token_safety: ["is this token safe", "token risk", "check token before buying", "honeypot check", "can I sell this token"],
+  rug_check: ["rug check", "is this token a rug", "written token report", "rug pull report"],
   find_token: ["find token address", "resolve ticker", "token mint for symbol", "which token is BONK"],
-  token_safety: ["is this token safe", "rug check", "token risk", "check token before buying", "honeypot check"],
-  wallet: ["wallet summary", "what does this wallet hold", "portfolio value"],
-  balance: ["sol balance", "how much SOL", "check balance"],
-  tokens: ["list wallet tokens", "token holdings", "spl tokens in wallet"],
-  history: ["recent transactions", "wallet history", "transaction ids for wallet"],
-  blockhash: ["fresh blockhash", "recent blockhash", "blockhash expiry"],
-  token_account: ["associated token account", "find ATA", "where do I send this token"],
-  whats_this: ["what is this address", "identify address", "is this a wallet or a token"],
-  convert: ["convert token amount", "raw units", "decimals conversion", "lamports"],
-  why_failed: ["explain solana error", "decode error code", "custom program error", "why did it fail"],
+  token_traders: ["who traded this token", "launch snipers", "insider wallets", "early buyers and sellers"],
+  send_check: ["check before sending", "is this address safe to send to", "can this address receive the token", "withdrawal address check"],
+  check_address: ["what is this address", "identify address", "is this a wallet or a token", "address lookup"],
+  read_transaction: ["explain transaction", "what did this transaction do", "transaction details", "read transaction"],
+  read_wallet: ["wallet summary", "recent wallet activity", "wallet money moves", "was this wallet drained"],
+  tx_version: ["transaction version", "why can't my code read this transaction", "legacy or v0", "decode transaction version"],
 };
 
 const camel = (name: string) => "pulse" + name.split("_").map((w) => w[0].toUpperCase() + w.slice(1)).join("");

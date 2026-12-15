@@ -1,0 +1,486 @@
+{
+  "fetched": "2026-12-15T18:07:35.940Z",
+  "version": "1.0.0",
+  "tools": [
+    {
+      "name": "token_safety",
+      "title": "Is this Solana token a known trap?",
+      "description": "Run before buying, accepting or recommending a token. Answers SAFE, CAUTION or AVOID with exact reasons from chain and market data, plus rug_chance (high, with reasons, or null). Needs the token's address (find_token turns a ticker into one). For a written report a person can read, use rug_check: it runs this same check. Simulates a real holder selling, then checks if liquidity can be pulled, the creator's record, insider wallet networks, issuer powers (mint, freeze, Token-2022 traps), verification, liquidity, holders and age, for one verdict.",
+      "price_usdc": "0.005",
+      "example": {
+        "token": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "The token's address. From find_token (for a ticker), or the person asking."
+          },
+          "network": {
+            "default": "mainnet-beta",
+            "description": "Default \"mainnet-beta\" (real money). \"devnet\" only for test wallets.",
+            "type": "string",
+            "enum": [
+              "mainnet-beta",
+              "devnet"
+            ]
+          },
+          "quick": {
+            "description": "A first look: the creator's first 15 sends from 1 page of history instead of 40 from up to 3 (default false). When a fast answer is wanted.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "token"
+        ]
+      }
+    },
+    {
+      "name": "find_token",
+      "title": "Which Solana token does this ticker really mean?",
+      "description": "Run whenever a user names a token (\"buy BONK\"). Tickers aren't unique; copycats reuse them. Never take an address from memory. Finds the real address for a ticker or name, ranks matches by verification and liquidity, and warns when copycats share the ticker.",
+      "price_usdc": "0.005",
+      "example": {
+        "name": "BONK"
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Ticker, name or address: \"BONK\", \"Jupiter\", \"USDC\". Exactly as the user wrote it."
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "send_check",
+      "title": "Before sending on Solana: can that address use the money?",
+      "description": "Run before any send to an address someone typed or pasted (an exchange withdrawal, a wallet send, an agent paying someone). Says whether the money can reach someone who can use it: BLOCK for a token's own address, a program, or an account a token owns (where $779k got stuck); BLOCK for a lookalike of an address the sender paid before (address poisoning) or an amount with more decimals than the token has; REVIEW for program-controlled addresses and earlier Pulse cases.",
+      "price_usdc": "0.01",
+      "example": {
+        "to": "Brpc8HoPo1d3Uiyo7kbERnjMqwLJJmbWxtwxHxzar6DU",
+        "token": "SOL",
+        "amount": "0.01"
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "type": "string",
+            "description": "The address the money would go to, exactly as typed or pasted. The withdrawal or send form. Never make one up."
+          },
+          "token": {
+            "default": "SOL",
+            "description": "What is being sent. Default \"SOL\". For any other token, its address (mint), from find_token.",
+            "type": "string"
+          },
+          "amount": {
+            "description": "The amount in whole tokens, e.g. \"25.5\". Checked against the token's decimals. The send form.",
+            "type": "string"
+          },
+          "from": {
+            "description": "The sending wallet. Up to its last 25 transactions are read to catch lookalike addresses (about 30 s on the free RPC; fewer when a time limit is set, and the lookalike check says how many). The wallet the money leaves from (an exchange's hot wallet, the user's wallet).",
+            "type": "string"
+          },
+          "network": {
+            "default": "mainnet-beta",
+            "description": "Default \"mainnet-beta\" (real money). \"devnet\" only for test wallets.",
+            "type": "string",
+            "enum": [
+              "mainnet-beta",
+              "devnet"
+            ]
+          }
+        },
+        "required": [
+          "to"
+        ]
+      }
+    },
+    {
+      "name": "check_address",
+      "title": "What is this Solana address?",
+      "description": "Run on any address in a drain case (a receiver, a fee payer, an address someone wants flagged) to see what it is before saying anything about it. Says whether an address is a wallet that can sign or one a program controls, whether it's a busy collection wallet (exchange or service pattern), what SOL and tokens it holds now, and whether Pulse investigated it before.",
+      "price_usdc": "0.01",
+      "example": {
+        "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "description": "The address to check. From a report or the client. Never make one up."
+          },
+          "network": {
+            "default": "mainnet-beta",
+            "description": "Default \"mainnet-beta\" (real money). \"devnet\" only for test wallets.",
+            "type": "string",
+            "enum": [
+              "mainnet-beta",
+              "devnet"
+            ]
+          }
+        },
+        "required": [
+          "address"
+        ]
+      }
+    },
+    {
+      "name": "read_transaction",
+      "title": "What did this Solana transaction really do?",
+      "description": "Run when the client gives a transaction (signature or Solscan link) to find which wallet lost money in it, who received it, and who signed and paid the fee. Reads one transaction from every side: each wallet that sent or received SOL or tokens (token accounts counted under their owner), whether it signed, who paid the fee, programs used and memo.",
+      "price_usdc": "0.01",
+      "example": {
+        "signature": "3VC82Y2Uq42qczUPPzxuyUqeDPzgqKQf5utk1sKUsjgaTn9JZqDwMxqBb73U1FetJLF8WZqjrRyjsXovESSq3Phv"
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "signature": {
+            "type": "string",
+            "minLength": 64,
+            "maxLength": 100,
+            "description": "The transaction to read. The client's Solscan link (solscan.io/tx/<signature>) or their wallet app's history."
+          },
+          "network": {
+            "default": "mainnet-beta",
+            "description": "Default \"mainnet-beta\" (real money). \"devnet\" only for test wallets.",
+            "type": "string",
+            "enum": [
+              "mainnet-beta",
+              "devnet"
+            ]
+          }
+        },
+        "required": [
+          "signature"
+        ]
+      }
+    },
+    {
+      "name": "tx_version",
+      "title": "Why can't my code read this Solana transaction? Its version, and who can read it.",
+      "description": "Run when code can't find or read a transaction that is on chain, or before relying on code that reads other people's transactions. Says whether a transaction is legacy, version 0 or version 1, and which readers (RPC settings and library versions) can read it.",
+      "price_usdc": "0.01",
+      "example": {
+        "tx_id": "33H9WFGP5sbhujwe8FvhCXi99Y3js3eUcrc8ABoTNm9VCdxKh3QkWe2CZteXfaEv6YytRYr1YX4ykJ9jtLmsGGD1"
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "tx_id": {
+            "description": "A landed transaction's signature. Give this or tx. Returned when it was sent, or from history. Never make one up.",
+            "type": "string",
+            "minLength": 64,
+            "maxLength": 100
+          },
+          "tx": {
+            "description": "A raw transaction, signed or not. Give this or tx_id. The bytes a wallet or builder gave you, base64-encoded.",
+            "type": "string"
+          },
+          "network": {
+            "default": "mainnet-beta",
+            "description": "Default \"mainnet-beta\" (real money). \"devnet\" only for test wallets.",
+            "type": "string",
+            "enum": [
+              "mainnet-beta",
+              "devnet"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "read_wallet",
+      "title": "A Solana wallet's recent money moves and warning signs.",
+      "description": "Run when a wallet was drained or money went missing, or before trusting an address someone gave you: follows the money and flags sweeper, pass-through and lookalike-address patterns. Follows a wallet's money through its recent transactions: net SOL and token change and the other side of each, where most money went, and drain patterns with evidence.",
+      "price_usdc": "0.02",
+      "example": {
+        "wallet": "5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9",
+        "how_many": 10
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "wallet": {
+            "type": "string",
+            "description": "The wallet to follow. The user's wallet, or an address from their report. Never make one up."
+          },
+          "how_many": {
+            "default": 25,
+            "description": "How many recent transactions to read, newest first (1-50, default 25). More covers a longer stretch of time.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "before": {
+            "description": "Start below this transaction, to page further back. next_before from the previous answer.",
+            "type": "string",
+            "minLength": 64,
+            "maxLength": 100
+          },
+          "time_zone": {
+            "description": "The person's time zone, so the report shows their clock time next to UTC, e.g. America/Chicago. Ask them, or leave it out for UTC only.",
+            "type": "string",
+            "maxLength": 64
+          },
+          "network": {
+            "default": "mainnet-beta",
+            "description": "Default \"mainnet-beta\" (real money). \"devnet\" only for test wallets.",
+            "type": "string",
+            "enum": [
+              "mainnet-beta",
+              "devnet"
+            ]
+          }
+        },
+        "required": [
+          "wallet"
+        ]
+      }
+    },
+    {
+      "name": "check_tx",
+      "title": "Check a Solana transaction before signing it.",
+      "description": "Run on every transaction before signing, to ask: is this dangerous? Shows what each wallet gains and loses, blocks drainer tricks, and catches failures and expired blockhashes before you pay a fee. It doesn't know what was asked for, so it can't tell a wrong amount or recipient from a right one: tx_matches checks that. Decodes each step, dry-runs it on live mainnet, finds each wallet's SOL and token changes, and answers OK, REVIEW or BLOCK with reasons. Measured: no false BLOCK on 200 real mainnet transactions. Run together, check_tx and tx_matches caught 9 of 9 attack cases (benchmark/ in the repo).",
+      "price_usdc": "0.02",
+      "example": {
+        "tx": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAQABA0jAG1BZAFRV2dywxrzs3LT7Wy6rwamoK1c5K6qkDwTmoVgoILMOQ1EYfPamO+NIM+DFNelaCpg5VLgCvW3mbJ8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEEtNEWetTmK6RLkue8tADNy8eH6av+X5ckYlACi5O/AAQICAAEMAgAAAICWmAAAAAAAAA=="
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "tx": {
+            "type": "string",
+            "minLength": 20,
+            "description": "Base64 transaction, signed or not, legacy, v0 or v1. Before signing: Buffer.from(tx.serialize({ requireAllSignatures: false })).toString('base64'), or an aggregator's swap tx."
+          },
+          "network": {
+            "default": "mainnet-beta",
+            "description": "Default \"mainnet-beta\" (real money). \"devnet\" only for test wallets.",
+            "type": "string",
+            "enum": [
+              "mainnet-beta",
+              "devnet"
+            ]
+          }
+        },
+        "required": [
+          "tx"
+        ]
+      }
+    },
+    {
+      "name": "tx_matches",
+      "title": "Does this unsigned Solana transaction do exactly what was asked?",
+      "description": "Run to ask: is this exactly what was asked for? Run just before signing a transfer built from a request like \"send 5 USDC to X\", or a swap built for \"swap 1 USDC for JUP\". Confirms it moves exactly that token, amount and recipient, nothing more, or that the swap sells exactly that amount and pays the bought token back to you. Catches made-up amounts, wrong decimals, hidden steps and swaps that pay someone else. It does not look for danger in general (failures, expired blockhashes, drainer approvals): check_tx does. Compares the transaction with your request (token, exact amount, recipient, sender), flags every step that isn't the transfer, and checks dry-run balances so money moved any other way is caught. For a swap it reads the dry run: exactly the amount sold, the bought token reaching your wallet, and nothing else leaving it. Measured on 200 real mainnet transactions: 80 of 80 transfers and 26 of 27 swaps matched (the other paid a bot 1.54%).",
+      "price_usdc": "0.02",
+      "example": {
+        "tx": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAQABA0jAG1BZAFRV2dywxrzs3LT7Wy6rwamoK1c5K6qkDwTmoVgoILMOQ1EYfPamO+NIM+DFNelaCpg5VLgCvW3mbJ8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEEtNEWetTmK6RLkue8tADNy8eH6av+X5ckYlACi5O/AAQICAAEMAgAAAICWmAAAAAAAAA==",
+        "expected": {
+          "token": "SOL",
+          "amount": "0.01",
+          "to": "Brpc8HoPo1d3Uiyo7kbERnjMqwLJJmbWxtwxHxzar6DU"
+        }
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "tx": {
+            "type": "string",
+            "minLength": 20,
+            "description": "Base64 transaction, signed or not, legacy, v0 or v1. Before signing: Buffer.from(tx.serialize({ requireAllSignatures: false })).toString('base64'), or an aggregator's swap tx."
+          },
+          "expected": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "const": "swap"
+                  },
+                  "sell": {
+                    "type": "string"
+                  },
+                  "amount": {
+                    "type": "string"
+                  },
+                  "buy": {
+                    "type": "string"
+                  },
+                  "from": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "action",
+                  "sell",
+                  "amount",
+                  "buy"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "const": "transfer"
+                  },
+                  "token": {
+                    "type": "string"
+                  },
+                  "amount": {
+                    "type": "string"
+                  },
+                  "to": {
+                    "type": "string"
+                  },
+                  "from": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "token",
+                  "amount",
+                  "to"
+                ]
+              }
+            ],
+            "description": "action (\"transfer\" | \"swap\"): Default \"transfer\". \"swap\" takes sell, amount, buy and from instead of token, amount and to. From the request you were given. token (string (\"SOL\" or token address)): The token to send. \"SOL\", or the token address from find_token. amount (string (decimal)): Normal units (for a swap: the amount sold): \"5\" means 5 USDC. The user's amount, as a string. to (string (wallet address)): The person's wallet, not their token account. The address the user gave you. Never take it from the transaction. from (string (wallet address)): The wallet that pays (for a swap: sells and gets the bought token). Default: the fee payer. Your agent's wallet address. sell (string (\"SOL\" or token address)): Swaps only: the token sold. \"SOL\", or the token address from find_token. buy (string (\"SOL\" or token address)): Swaps only: the token bought. \"SOL\", or the token address from find_token. Never take it from the transaction."
+          },
+          "network": {
+            "default": "mainnet-beta",
+            "description": "Default \"mainnet-beta\" (real money). \"devnet\" only for test wallets.",
+            "type": "string",
+            "enum": [
+              "mainnet-beta",
+              "devnet"
+            ]
+          }
+        },
+        "required": [
+          "tx",
+          "expected"
+        ]
+      }
+    },
+    {
+      "name": "rug_check",
+      "title": "Full rug check of a Solana token, as a written report.",
+      "description": "Run when a person wants a written report on whether a token is a rug, safe to buy, or a scam, by its address or its ticker. It runs token_safety (the same verdict and checks) and writes them up as client_report text. To get only the verdict as data, call token_safety instead: same answer, less to read. The written-report form of token_safety. Finds the token (a ticker goes to Jupiter's verified token, copycats ignored), simulates a real holder selling, and checks liquidity pulls, the creator's record and first sends, insider networks, issuer powers, holders, age and copycat tickers, for SAFE, CAUTION or AVOID with a rug chance. With insiders (on by default with paid), also reads who traded the main pool from launch. Returns client_report (text) and report (JSON), both saying what the run ran on, its limits and where they cut it short.",
+      "price_usdc": "0.05",
+      "example": {
+        "token": "BONK",
+        "quick": true
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The token's address, or its ticker (BONK, $WIF). What the person asking gave. An address is safer: a ticker only finds Jupiter-verified tokens."
+          },
+          "quick": {
+            "description": "A first look: the creator's first 15 sends from 1 page of history, and who traded it isn't read (default false). When a fast answer is wanted.",
+            "type": "boolean"
+          },
+          "insiders": {
+            "description": "Read who traded the main pool from launch. Default: off on the free RPC (it takes minutes there), on with paid; false leaves it out even with paid. Ask for it on new tokens, where insiders and launch-block snipers matter.",
+            "type": "boolean"
+          },
+          "trades": {
+            "description": "Read who traded it, up to this many of the pool's transactions from launch. Default 200 on the free RPC, 1,000 with paid. Turns insiders on. Raise it if a report says the transaction limit cut the read short.",
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 1000
+          },
+          "hours": {
+            "description": "With insiders: how many hours after launch to read (default 2). Default is fine.",
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 24
+          },
+          "network": {
+            "default": "mainnet-beta",
+            "description": "Default \"mainnet-beta\" (real money). \"devnet\" only for test wallets.",
+            "type": "string",
+            "enum": [
+              "mainnet-beta",
+              "devnet"
+            ]
+          }
+        },
+        "required": [
+          "token"
+        ]
+      }
+    },
+    {
+      "name": "token_traders",
+      "title": "Who traded a Solana token from launch: snipers, insiders, sellers.",
+      "description": "Run to see who bought a token early and who profited: launch-block snipers, the pool creator, wallets that sold more than they bought (got tokens some other way), and ordinary traders. Reads a token's pool from its first transaction for a set time and lists the wallets that traded it: buys, sells, SOL spent and received, profit, how soon after launch they bought, and launch-block and creator flags.",
+      "price_usdc": "0.05",
+      "example": {
+        "token": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+        "hours": 2
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "The token whose traders you want. find_token, or the token's address from the user. Never make one up."
+          },
+          "pool": {
+            "description": "The pool to read. Default: the pool with the most liquidity in RugCheck's report. A DEX page or GeckoTerminal's pool address.",
+            "type": "string"
+          },
+          "hours": {
+            "default": 6,
+            "description": "How long after the pool's first transaction to read (default 6). Short (1-2) to study the launch, longer to see who held.",
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 24
+          },
+          "max_trades": {
+            "default": 400,
+            "description": "At most this many transactions are read, oldest first (default 400). Raise it for busy pools; the answer says when the window was cut short.",
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 1000
+          },
+          "how_many": {
+            "default": 25,
+            "description": "How many wallets to list, most profit first (default 25). Default is fine.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "network": {
+            "default": "mainnet-beta",
+            "description": "Default \"mainnet-beta\" (real money). \"devnet\" only for test wallets.",
+            "type": "string",
+            "enum": [
+              "mainnet-beta",
+              "devnet"
+            ]
+          }
+        },
+        "required": [
+          "token"
+        ]
+      }
+    }
+  ]
+}

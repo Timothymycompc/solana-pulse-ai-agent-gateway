@@ -5,7 +5,7 @@
 - **`PULSE_CHECK_TX`**: dry-runs a transaction on mainnet and answers OK, REVIEW or BLOCK, with each wallet's exact SOL and token changes. It catches drainer approvals, ownership changes, failures and expired blockhashes before you pay a fee.
 - **`PULSE_TX_MATCHES`**: confirms a transfer or swap does exactly what the user asked: token, amount and recipient, nothing hidden.
 - **`PULSE_TOKEN_SAFETY`**: answers SAFE, CAUTION or AVOID, with reasons. It runs a real sell test, checks whether liquidity can be pulled, and looks at the creator's record, insider wallets and the issuer's mint and freeze powers.
-- **Also:** `PULSE_FIND_TOKEN` (the real mint behind a ticker), `PULSE_FEE`, `PULSE_EXPLAIN_TX`, `PULSE_WHY_FAILED`, `PULSE_WHATS_THIS`, `PULSE_TOKEN_ACCOUNT`, `PULSE_CONVERT`, `PULSE_WALLET`, `PULSE_BALANCE`, `PULSE_TOKENS`, `PULSE_HISTORY` and `PULSE_BLOCKHASH`.
+- **Also:** `PULSE_RUG_CHECK` (the same check as a written report), `PULSE_FIND_TOKEN` (the real mint behind a ticker), `PULSE_TOKEN_TRADERS` (who traded a token from launch), `PULSE_SEND_CHECK` (can the address you're sending to use the money), `PULSE_CHECK_ADDRESS`, `PULSE_READ_TRANSACTION`, `PULSE_READ_WALLET` and `PULSE_TX_VERSION`.
 
 Every fact comes from live mainnet data and names its source. When data is missing, Pulse says "unknown" instead of guessing. "SAFE" means none of the traps Pulse knows about are present; it can't promise a token is safe.
 

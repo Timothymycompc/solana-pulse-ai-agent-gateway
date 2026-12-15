@@ -3,8 +3,8 @@
 // result says how to pay or where to get a key, instead of throwing.
 import { PULSE_VERSION } from "./tools.generated";
 
-export const DEFAULT_URL = "https://solana-pulse-gateway-1021990235790.us-central1.run.app";
-export const PLUGIN_VERSION = "0.1.0";
+export const DEFAULT_URL = "https://solana.pulsegateway.dev";
+export const PLUGIN_VERSION = "0.1.1";
 const FREE_CALLS = 25;
 
 type AgentLike = { config?: { OTHER_API_KEYS?: Record<string, string> } } | undefined;

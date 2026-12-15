@@ -1,6 +1,6 @@
 {
   "name": "solana-agent-kit-plugin-pulse",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Solana Agent Kit plugin for Solana Pulse: check a transaction before signing (drainers, wrong recipient or amount, failures), token safety verdicts, fees and plain-words explanations, from live mainnet data with sources.",
   "type": "module",
   "main": "dist/index.cjs",
@@ -38,7 +38,7 @@
     "url": "git+https://github.com/Timothymycompc/solana-pulse-ai-agent-gateway.git",
     "directory": "agent-kit"
   },
-  "homepage": "https://solana-pulse-gateway-1021990235790.us-central1.run.app",
+  "homepage": "https://solana.pulsegateway.dev",
   "license": "MIT",
   "peerDependencies": {
     "solana-agent-kit": "^2.0.0"
