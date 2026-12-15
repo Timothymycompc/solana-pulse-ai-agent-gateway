@@ -7,7 +7,7 @@ export type NavSection = { title: string; items: NavItem[] };
 
 export const REPO_URL = 'https://github.com/Timothymycompc/solana-pulse-ai-agent-gateway';
 // The site's address for code examples: the browser's own, or the public one when the server renders the page.
-export const PUBLIC_URL = 'https://solana-pulse-gateway-1021990235790.us-central1.run.app';
+export const PUBLIC_URL = 'https://solana.pulsegateway.dev';
 export const siteOrigin = () => (typeof window !== 'undefined' ? window.location.origin : PUBLIC_URL);
 
 const GUIDE_PAGES: NavItem[] = [

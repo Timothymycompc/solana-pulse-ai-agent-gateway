@@ -6,7 +6,7 @@ import path from "node:path";
 import type { Request, Response } from "express";
 import { renderPage } from "../src/ssr";
 
-const PUBLIC_URL = "https://solana-pulse-gateway-1021990235790.us-central1.run.app";
+import { PUBLIC_URL } from "./public-url";
 const NO_RENDER = new Map([["/owner", "Owner dashboard"], ["/mine", "Your report"]]); // private pages: never indexed, rendered in the browser only
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

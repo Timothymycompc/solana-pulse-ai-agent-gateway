@@ -11,7 +11,7 @@ import { hashTelegramUser, refundFreeCallFor, reserveFreeCallFor } from "./meter
 import { FREE_CALLS_PER_TOOL } from "./pricing";
 import { askPulse, ASK_DAILY_LIMIT, ASK_MODEL, type AskResult } from "./ask";
 
-const SITE = "https://solana-pulse-gateway-1021990235790.us-central1.run.app";
+import { PUBLIC_URL as SITE } from "./public-url";
 export const TELEGRAM_CLIENT = "Telegram bot (Solana Pulse)";
 
 // ---------- What the message asks for ----------

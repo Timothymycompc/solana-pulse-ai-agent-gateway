@@ -43,7 +43,7 @@ import { encodeTrail, TRAIL_HEADER, withTrail } from "./trail";
 import { makeToolContext } from "./context";
 
 const GATEWAY_WALLET = "Brpc8HoPo1d3Uiyo7kbERnjMqwLJJmbWxtwxHxzar6DU";
-const PUBLIC_URL = "https://solana-pulse-gateway-1021990235790.us-central1.run.app";
+import { PUBLIC_URL } from "./public-url";
 
 async function startServer() {
   await loadSecrets(["DATABASE_URL", "OWNER_API_KEY", "SOLANA_MAINNET_RPC_URL", "CALLER_HASH_SECRET", "CDP_API_KEY_ID", "CDP_API_KEY_SECRET",

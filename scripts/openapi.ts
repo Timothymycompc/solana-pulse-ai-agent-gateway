@@ -2,7 +2,8 @@
 // copy, like the Solana Foundation's pay-skills registry. Usage: npm run openapi -- <output path>
 import fs from "fs";
 import { openApiDocument } from "../server/openapi";
+import { PUBLIC_URL } from "../server/public-url";
 
 const out = process.argv[2] ?? "openapi.json";
-fs.writeFileSync(out, JSON.stringify(openApiDocument("https://solana-pulse-gateway-1021990235790.us-central1.run.app"), null, 2) + "\n");
+fs.writeFileSync(out, JSON.stringify(openApiDocument(PUBLIC_URL), null, 2) + "\n");
 console.log(`Wrote ${out}`);

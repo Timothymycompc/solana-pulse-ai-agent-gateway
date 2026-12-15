@@ -28,10 +28,10 @@ test("the Connect page carries its instructions, MCP address, title and descript
   assert.equal(status, 200);
   const words = text(html);
   assert.match(words, /Connect an agent/);
-  assert.match(words, /claude mcp add --transport http solana-pulse https:\/\/solana-pulse-gateway-1021990235790\.us-central1\.run\.app\/mcp/);
+  assert.match(words, /claude mcp add --transport http solana-pulse https:\/\/solana\.pulsegateway\.dev\/mcp/);
   assert.match(html, /<title>Connect an agent · Solana Pulse<\/title>/);
   assert.match(html, /<meta name="description" content="Connect Claude, ChatGPT, Cursor/);
-  assert.match(html, /<link rel="canonical" href="https:\/\/solana-pulse-gateway-1021990235790\.us-central1\.run\.app\/docs\/connect" \/>/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/solana\.pulsegateway\.dev\/docs\/connect" \/>/);
 });
 
 test("every tool page, the overview, quickstart, pricing and toolbox render real text", async () => {

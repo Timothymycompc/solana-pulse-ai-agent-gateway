@@ -78,13 +78,13 @@ const ToolCard: React.FC<{ tool: ToolDoc; n: number }> = ({ tool, n }) => (
 
 // The two free sites, as the chains of calls they really make (rug-check repo, server/pulse.ts).
 const BUILT = [
-  { name: 'Drain Check', url: 'https://drain-check-1021990235790.us-central1.run.app', what: 'Paste a drained wallet or a transaction link: where the money went, and how they got in.',
+  { name: 'Drain Check', url: 'https://solana.pulsegateway.dev/drain-check', what: 'Paste a drained wallet or a transaction link: where the money went, and how they got in.',
     steps: [
       { tool: 'explain_tx', does: 'a pasted transaction link: who lost what, so the page can ask "which wallet is yours?"' },
       { tool: 'trace', does: 'that wallet\'s money, transaction by transaction: destinations ranked by value, the biggest move, sweep and poisoning patterns' },
       { tool: 'trace', does: 'the same answer\'s "how it happened": approvals, handed-over accounts, a reassigned wallet, a lookalike payment or a stolen key' },
     ] },
-  { name: 'Rug Check', url: 'https://rug-check-1021990235790.us-central1.run.app', what: 'Paste a token or a Solscan link: the known rug-pull traps, checked before you buy.',
+  { name: 'Rug Check', url: 'https://solana.pulsegateway.dev/rug-check', what: 'Paste a token or a Solscan link: the known rug-pull traps, checked before you buy.',
     steps: [
       { tool: 'token_safety', does: 'SAFE, CAUTION or AVOID, with every reason it found and the source of each fact' },
       { tool: 'token_traders', does: 'who has been trading it lately, so insiders dumping show up (loaded after the verdict)' },
