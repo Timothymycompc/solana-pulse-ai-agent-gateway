@@ -8,7 +8,7 @@ import pathlib
 import urllib.request
 from datetime import datetime, timezone
 
-BASE = "https://solana-pulse-gateway-1021990235790.us-central1.run.app"
+BASE = "https://solana.pulsegateway.dev"
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 OUT = HERE.parent / "tests" / "fixtures"

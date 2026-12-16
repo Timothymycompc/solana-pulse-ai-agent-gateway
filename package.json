@@ -44,7 +44,8 @@
     "publish-agent-kit": "bash scripts/publish-agent-kit.sh",
     "first-wallet": "tsx benchmark/first-wallet.ts",
     "first-wallet:refresh": "PULSE_OWNER_KEY=$(gcloud secrets versions access latest --secret=OWNER_API_KEY) tsx benchmark/first-wallet.ts refresh",
-    "measure-flows": "tsx scripts/measure-flows.ts"
+    "measure-flows": "tsx scripts/measure-flows.ts",
+    "sync-gateway": "node scripts/sync-gateway.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.3.0",

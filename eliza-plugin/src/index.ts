@@ -14,7 +14,7 @@ export function createPulsePlugin(options: { actions?: string[] } = {}): Plugin 
   const wanted = options.actions ?? ACTION_NAMES;
   return {
     name: "solana-pulse",
-    description: "Solana safety checks from live mainnet data: check a transaction before signing, token safety, what an address is, why a transaction failed, and the real token behind a ticker.",
+    description: "Solana safety checks from live mainnet data: check a transaction before signing, token safety, what an address is, what a sent transaction did, and the real token behind a ticker.",
     actions: ACTIONS.filter((a) => wanted.includes(a.name)),
   };
 }

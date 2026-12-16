@@ -1,0 +1,44 @@
+{
+  "tool": "read_transaction",
+  "recordedAt": "2026-12-16T17:11:35.502Z",
+  "status": 200,
+  "input": {
+    "signature": "4nh2hRWKbWLdzJijZWgZv3Fgmh1bMrBUho5fWJFGJYAZkv7d9x3Yz2qMhAG5o2i6Qfd9AeRakKC88aqwtvg5Mr8H"
+  },
+  "body": {
+    "tx_id": "4nh2hRWKbWLdzJijZWgZv3Fgmh1bMrBUho5fWJFGJYAZkv7d9x3Yz2qMhAG5o2i6Qfd9AeRakKC88aqwtvg5Mr8H",
+    "time": "2026-10-19T21:42:33.000Z",
+    "result": "success",
+    "fee_payer": "AzrKmMFgjcRRfG4G4Xta5Vyric6hDYUVfxqkrRPztTqy",
+    "signers": [
+      "AzrKmMFgjcRRfG4G4Xta5Vyric6hDYUVfxqkrRPztTqy"
+    ],
+    "programs": [
+      "System Program"
+    ],
+    "memo": null,
+    "sent": [
+      {
+        "wallet": "AzrKmMFgjcRRfG4G4Xta5Vyric6hDYUVfxqkrRPztTqy",
+        "signed": true,
+        "paid_fee": true,
+        "sol": "0.000014945",
+        "tokens": [],
+        "value_usd": 0,
+        "other_side": "DfXygSm4jCyNCybVYYK6DwvWqjKee8pbDmJGcLWNDXjh"
+      }
+    ],
+    "received": [
+      {
+        "wallet": "DfXygSm4jCyNCybVYYK6DwvWqjKee8pbDmJGcLWNDXjh",
+        "signed": false,
+        "paid_fee": false,
+        "sol": "0.000009945",
+        "tokens": [],
+        "value_usd": 0,
+        "other_side": "AzrKmMFgjcRRfG4G4Xta5Vyric6hDYUVfxqkrRPztTqy"
+      }
+    ],
+    "solscan": "https://solscan.io/tx/4nh2hRWKbWLdzJijZWgZv3Fgmh1bMrBUho5fWJFGJYAZkv7d9x3Yz2qMhAG5o2i6Qfd9AeRakKC88aqwtvg5Mr8H"
+  }
+}

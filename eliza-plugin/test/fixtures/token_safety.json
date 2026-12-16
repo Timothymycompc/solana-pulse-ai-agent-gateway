@@ -1,6 +1,6 @@
 {
   "tool": "token_safety",
-  "recordedAt": "2026-11-07T21:47:39.935Z",
+  "recordedAt": "2026-12-16T17:11:34.962Z",
   "status": 200,
   "input": {
     "token": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
@@ -9,27 +9,27 @@
     "token": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
     "network": "mainnet-beta",
     "verdict": "SAFE",
-    "summary": "No red flags found: the liquidity can't be pulled, the creator has no rug record, no insider network holds a large share, nobody can mint more, nobody can freeze holders, Jupiter verifies it, it has over $100,000 of liquidity, the top 10 holders own under half, it has traded for over a day. Not checked: Sell test skipped: the token's holders could not be read right now.",
+    "summary": "No red flags found: a real holder's sale worked in a simulation, no single provider can pull the liquidity, the creator has no rug record, no insider network holds a large share, nobody can mint more, nobody can freeze holders, Jupiter verifies it, it has over $100,000 of liquidity, the top 10 holders own under half, it has traded for over a day.",
     "rug_chance": null,
     "about": {
       "symbol": "JUP",
       "name": "Jupiter",
       "decimals": 6,
-      "supply": "6861485698.574677",
+      "supply": "6861485318.53566",
       "token_program": "spl-token",
       "who_can_mint": null,
       "who_can_freeze": null,
       "extensions": [],
-      "usd_price": 0.23900103265479358,
-      "liquidity_usd": 4887845,
-      "holders": 837227,
-      "top10_share_pct": 15.2,
+      "usd_price": 0.17909161594347228,
+      "liquidity_usd": 3062274,
+      "holders": 834596,
+      "top10_share_pct": 15,
       "first_traded": "2024-01-29T17:33:29Z",
       "creator": "JUPhop9E8ZfdJ5FNHhxQt4uAih822Vs4QpqsWcewFbq",
       "creator_tokens_launched": 1,
       "metadata_can_change": true,
-      "total_value_usd": 1639902168,
-      "value_to_liquidity": 335.5
+      "total_value_usd": 1228834493,
+      "value_to_liquidity": 401.3
     },
     "checks": [
       {
@@ -53,37 +53,37 @@
       {
         "name": "liquidity",
         "result": "pass",
-        "detail": "About $4,887,845 of DEX liquidity.",
+        "detail": "About $3,062,274 of DEX liquidity.",
         "source": "jupiter"
       },
       {
         "name": "holder_concentration",
         "result": "pass",
-        "detail": "Top 10 holders own 15.2% of supply.",
+        "detail": "Top 10 holders own 15.0% of supply.",
         "source": "jupiter"
       },
       {
         "name": "age",
         "result": "pass",
-        "detail": "Trading since 2024-01-29.",
+        "detail": "Trading since at least 2024-01-29 (the earliest pool Jupiter knows of; it may have traded earlier).",
         "source": "jupiter"
       },
       {
         "name": "value_vs_liquidity",
         "result": "info",
-        "detail": "The token's total value ($1,639.9M) is 336x its DEX liquidity ($4.9M). Common for an established token, where part of the supply is locked or trades on exchanges.",
+        "detail": "The token's total value ($1,228.8M) is 401x its DEX liquidity ($3.1M). Common for an established token, where part of the supply is locked or trades on exchanges.",
         "source": "jupiter"
       },
       {
         "name": "liquidity_pull",
         "result": "pass",
-        "detail": "The liquidity comes from 170 different providers, so no single one can pull it.",
+        "detail": "The liquidity comes from 148 different providers, so no single one can pull it.",
         "source": "rugcheck"
       },
       {
         "name": "insiders",
         "result": "pass",
-        "detail": "No networks of linked insider wallets detected.",
+        "detail": "31 linked wallets found, holding under 0.1% of the supply: too little to crash the price. 1 network of over 500 linked wallets was not counted: on an established token, groups that big are usually an exchange or an airdrop, not one person.",
         "source": "rugcheck"
       },
       {
@@ -100,11 +100,10 @@
       },
       {
         "name": "sell_test",
-        "result": "info",
-        "detail": "Sell test skipped: the token's holders could not be read right now.",
+        "result": "pass",
+        "detail": "A real holder (6DBy…WA3P) selling 111.6747 tokens for SOL succeeded in a mainnet simulation.",
         "source": "simulation"
       }
-    ],
-    "history": null
+    ]
   }
 }

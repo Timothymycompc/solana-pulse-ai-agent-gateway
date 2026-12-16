@@ -1,7 +1,7 @@
 {
   "name": "elizaos-plugin-solana-pulse",
-  "version": "0.1.0",
-  "description": "elizaOS plugin for Solana Pulse: check a transaction before signing (OK, REVIEW or BLOCK), token safety, what an address is, why a transaction failed, and the real token behind a ticker, from live mainnet data with sources.",
+  "version": "0.1.1",
+  "description": "elizaOS plugin for Solana Pulse: check a transaction before signing (OK, REVIEW or BLOCK), token safety, what an address is, what a sent transaction did, and the real token behind a ticker, from live mainnet data with sources.",
   "type": "module",
   "main": "dist/index.cjs",
   "module": "dist/index.js",

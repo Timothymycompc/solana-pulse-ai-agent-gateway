@@ -1,6 +1,6 @@
 {
   "tool": "check_tx",
-  "recordedAt": "2026-11-07T21:47:36.898Z",
+  "recordedAt": "2026-12-16T17:11:33.548Z",
   "status": 200,
   "input": {
     "tx": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAQADBUjAG1BZAFRV2dywxrzs3LT7Wy6rwamoK1c5K6qkDwTm3sTeRGTwuXxew5/kivghLMd/7RlS2oFJdI1UTmJL6wADBkZv5SEXMv/srbpyw5vnvIzlu8X3EmssQ5s6QAAAAAbd9uHXZaGT2cvhRs7reawctIXtX1s3kTqM9YV+/wCpfowIh2C/3h3dzzLBfyCbgkLuUqrxMfrNiNDqLG0LBvKguR4xQK8SFTCuVD1ZTLtoowxCievYKdEiLYiVBK4jEwMCAAUCIE4AAAIACQMQJwAAAAAAAAMDAQQACQQAEKXU6AAAAAA="
@@ -27,7 +27,7 @@
       {
         "name": "fee_payer_balance",
         "result": "pass",
-        "detail": "Fee payer holds 65.632932404 SOL; fees are 0.0000052 SOL."
+        "detail": "Fee payer holds 67.295815847 SOL; fees are 0.0000052 SOL."
       },
       {
         "name": "token_approval",

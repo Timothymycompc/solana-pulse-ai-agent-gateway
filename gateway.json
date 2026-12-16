@@ -1,0 +1,30 @@
+{
+  "_about": "The one place the hosted Pulse addresses live. To move the service: put the old address in 'previous', set the new one, run `npm run sync-gateway`, commit. Every file in 'files' follows; tests/gateway-url.test.ts fails if any copy drifts. The profile README and the portfolio site read this file too (their own update jobs replace any 'previous' address with the current one).",
+  "solana": "https://solana.pulsegateway.dev",
+  "base": "https://base.pulsegateway.dev",
+  "previous": [
+    "https://solana-pulse-gateway-1021990235790.us-central1.run.app"
+  ],
+  "files": [
+    "README.md",
+    "server.json",
+    ".github/workflows/gateway-check.yml",
+    "js/src/index.ts",
+    "python/src/solana_pulse/__init__.py",
+    "python/scripts/record_fixtures.py",
+    "agentkit/src/client.ts",
+    "agent-kit/src/client.ts",
+    "agent-kit/package.json",
+    "scripts/agent-kit.ts",
+    "eliza-plugin/src/client.ts",
+    "eliza-plugin/scripts/record-fixtures.mjs",
+    "eliza-plugin/README.md",
+    "benchmark/first-wallet.ts",
+    "templates/shared/pulse-guard.ts",
+    "templates/claude-agent-sdk/src/pulse-guard.ts",
+    "templates/coinbase-agentkit/src/pulse-guard.ts",
+    "templates/elizaos/src/pulse-guard.ts",
+    "templates/langchain/src/pulse-guard.ts",
+    "templates/vercel-ai-sdk/src/pulse-guard.ts"
+  ]
+}

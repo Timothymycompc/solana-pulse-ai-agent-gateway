@@ -1,7 +1,7 @@
 // The actions the agent can choose. Each takes its input from the handler's options (when called from code) or finds
 // it in the user's message by its exact shape. If it isn't there, the action asks for it and calls nothing.
 import { callPulse } from "./client";
-import { findAddress, findError, findSignature, findTicker, findTx } from "./extract";
+import { findAddress, findSignature, findTicker, findTx } from "./extract";
 import { replyText } from "./format";
 import type { Action, ActionExample } from "./types";
 
@@ -40,35 +40,26 @@ const SPECS: Spec[] = [
     example: ["Is JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN safe to buy?", "No red flags found: the liquidity can't be pulled and the creator has no rug record."],
   },
   {
-    name: "PULSE_WHATS_THIS",
-    tool: "whats_this",
+    name: "PULSE_CHECK_ADDRESS",
+    tool: "check_address",
     field: "address",
     find: findAddress,
     missing: "Send the Solana address, and I'll say what it is.",
-    similes: ["WHAT_IS_ADDRESS", "IDENTIFY_ADDRESS", "CHECK_ADDRESS"],
+    similes: ["PULSE_WHATS_THIS", "WHAT_IS_ADDRESS", "IDENTIFY_ADDRESS", "CHECK_ADDRESS"],
     description:
-      "Say what a Solana address is before sending to it: a wallet, a token mint, a program or a token account. Warns when money sent there can't be recovered.",
-    example: ["What is EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v?", "A token's own address (its mint). Never send money to it; it can't be recovered."],
+      "Say what a Solana address is before sending to it or trusting it: a wallet that can sign, a token's own address (mint), a program or an account a program controls, whether it's a busy collection wallet (exchange or service pattern), and what it holds now.",
+    example: ["What is EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v?", "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v is a token's own address (mint)."],
   },
   {
-    name: "PULSE_EXPLAIN_TX",
-    tool: "explain_tx",
-    field: "tx_id",
+    name: "PULSE_READ_TRANSACTION",
+    tool: "read_transaction",
+    field: "signature",
     find: findSignature,
-    missing: "Send the transaction's signature, and I'll explain what it did.",
-    similes: ["EXPLAIN_TRANSACTION", "WHAT_HAPPENED", "DECODE_TRANSACTION"],
-    description: "Explain in plain words what a sent Solana transaction did: whether it succeeded, who paid, and each wallet's balance changes. Needs the transaction signature.",
-    example: ["What did 4nh2hRWKbWLdzJijZWgZv3Fgmh1bMrBUho5fWJFGJYAZkv7d9x3Yz2qMhAG5o2i6Qfd9AeRakKC88aqwtvg5Mr8H do?", "Succeeded (System Program). The fee payer paid 0.000005 SOL in fees."],
-  },
-  {
-    name: "PULSE_WHY_FAILED",
-    tool: "why_failed",
-    field: "error",
-    find: findError,
-    missing: "Send the error exactly as you got it, like \"custom program error: 0x1771\", and I'll explain it.",
-    similes: ["EXPLAIN_ERROR", "TRANSACTION_FAILED", "DECODE_ERROR"],
-    description: "Explain why a Solana transaction failed, from the error as the wallet or RPC showed it, with the likely cause and the fix.",
-    example: ["My swap failed with custom program error: 0x1771", "Custom program error 6001: program-defined, so the meaning depends on which program failed."],
+    missing: "Send the transaction's signature, and I'll say what it did.",
+    similes: ["PULSE_EXPLAIN_TX", "EXPLAIN_TRANSACTION", "WHAT_HAPPENED", "DECODE_TRANSACTION"],
+    description:
+      "Say what a sent Solana transaction did: whether it succeeded, who signed and paid the fee, which wallets sent and received SOL or tokens, and the programs used. Needs the transaction signature.",
+    example: ["What did 4nh2hRWKbWLdzJijZWgZv3Fgmh1bMrBUho5fWJFGJYAZkv7d9x3Yz2qMhAG5o2i6Qfd9AeRakKC88aqwtvg5Mr8H do?", "Succeeded. Fee payer: AzrKmMFgjcRRfG4G4Xta5Vyric6hDYUVfxqkrRPztTqy (signed). Programs: System Program."],
   },
   {
     name: "PULSE_FIND_TOKEN",

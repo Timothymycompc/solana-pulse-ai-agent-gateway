@@ -3,11 +3,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, it } from "node:test";
-import plugin, { ACTION_NAMES, assertSafeToSign, createPulsePlugin, findAddress, findError, findSignature, findTicker, findTx, PulseBlockedError } from "../src/index";
+import plugin, { ACTION_NAMES, assertSafeToSign, createPulsePlugin, DEFAULT_URL, findAddress, findError, findSignature, findTicker, findTx, PulseBlockedError } from "../src/index";
 
 const fixture = (tool: string) => JSON.parse(readFileSync(new URL(`./fixtures/${tool}.json`, import.meta.url), "utf8"));
 const DRAINER_TX: string = fixture("check_tx").input.tx;
-const V1_SIGNATURE: string = fixture("explain_tx").input.tx_id;
+const V1_SIGNATURE: string = fixture("read_transaction").input.signature;
 const JUP = "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN";
 
 type Seen = { url: string; headers: Record<string, string>; body: any };
@@ -96,19 +96,29 @@ describe("answers from real Pulse data", () => {
   it("find_token gives the address and warns about copycats", async () => {
     const { said } = await run("PULSE_FIND_TOKEN", "address for $BONK?");
     assert.match(said[0], /DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263/);
-    assert.match(said[0], /2 other tokens use a similar name/);
+    assert.match(said[0], new RegExp(`${fixture("find_token").body.copycats} other tokens use a similar name`));
   });
 
-  it("why_failed gives the meaning, cause and fix", async () => {
-    const { said } = await run("PULSE_WHY_FAILED", "my swap failed with custom program error: 0x1771");
-    assert.match(said[0], /Custom program error 6001/);
-    assert.match(said[0], /Fix: /);
+  it("read_transaction says who paid and who sent what", async () => {
+    const { said } = await run("PULSE_READ_TRANSACTION", `what did ${V1_SIGNATURE} do`);
+    assert.match(said[0], /^Succeeded\. Fee payer: \w+ \(signed\)\./);
+    assert.match(said[0], /sent [0-9.]+ SOL \(to \w+\)/);
+    assert.match(said[0], /Programs: System Program\./);
+    assert.equal(seen[0].body.signature, V1_SIGNATURE);
   });
 
-  it("explain_tx and whats_this pass the right field", async () => {
-    await run("PULSE_EXPLAIN_TX", `what did ${V1_SIGNATURE} do`);
-    await run("PULSE_WHATS_THIS", "what is EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v");
-    assert.deepEqual(seen.map((s) => Object.keys(s.body)[0]), ["tx_id", "address"]);
+  it("check_address says what the address is, from Pulse's own words", async () => {
+    const { said } = await run("PULSE_CHECK_ADDRESS", "what is EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v");
+    assert.match(said[0], /^EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v is a token's own address \(mint\)\./);
+    assert.equal(seen[0].body.address, "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v");
+  });
+
+  it("every action calls a tool the gateway has, at the gateway's address", async () => {
+    const live = ["token_safety", "find_token", "send_check", "check_address", "read_transaction", "tx_version", "read_wallet", "check_tx", "tx_matches", "rug_check", "token_traders"];
+    for (const [name, text] of [["PULSE_CHECK_TX", `x ${DRAINER_TX}`], ["PULSE_TOKEN_SAFETY", `x ${JUP}`], ["PULSE_CHECK_ADDRESS", `x ${JUP}`], ["PULSE_READ_TRANSACTION", `x ${V1_SIGNATURE}`], ["PULSE_FIND_TOKEN", "$BONK"]]) await run(name, text);
+    for (const s of seen) assert.ok(live.includes(s.url.split("/").pop()!), s.url);
+    assert.ok(seen.every((s) => s.url.startsWith(`${DEFAULT_URL}/api/tools/`)));
+    assert.equal(DEFAULT_URL, JSON.parse(readFileSync(new URL("../../gateway.json", import.meta.url), "utf8")).solana);
   });
 
   it("input from code wins over the message", async () => {

@@ -106,3 +106,10 @@ Edit that file to restyle every button at once.
 ## Add a page
 
 Write the page in `src/pages/`, add its path to `App.tsx`, add a sidebar link in `src/nav.ts`, and add the path to the sitemap list in `server/index.ts`.
+
+## Moving the hosted service to a new address
+
+The address lives in one file: `gateway.json`. Put the old address in `previous`, set `solana` (and `base`) to the new
+one, run `npm run sync-gateway`, commit. Every package, template, example and README listed there follows, and
+`tests/gateway-url.test.ts` fails if any copy is left behind. The profile README and the portfolio site read the same
+file on their daily update runs. Then bump and publish the packages whose default address changed.

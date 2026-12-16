@@ -13,16 +13,21 @@ export function replyText(tool: string, data: Record<string, any>): string {
       lines.push(`No token found for "${data.name ?? "that name"}".`);
     }
     if (data.next_step) lines.push(String(data.next_step));
-  } else if (tool === "why_failed") {
-    const first = data.explanations?.[0];
-    if (first) {
-      lines.push(`${first.name ?? first.code}: ${first.meaning ?? ""}`.trim());
-      if (first.likely_cause) lines.push(`Likely cause: ${first.likely_cause}`);
-      if (first.fix) lines.push(`Fix: ${first.fix}`);
-    } else {
-      lines.push("Pulse doesn't know this error.");
-      if (data.next_step) lines.push(String(data.next_step));
+  } else if (tool === "check_address") {
+    lines.push(`${data.address ?? "This address"} is ${data.kind ?? "of an unknown kind"}.`);
+    if (data.sol_now !== undefined && data.sol_now !== null) lines.push(`It holds ${data.sol_now} SOL now${Array.isArray(data.tokens_now) ? ` and ${data.tokens_now.length} kinds of token` : ""}.`);
+    if (data.busy) lines.push(`Busy: ${data.busy.txs} transactions in the last ${data.busy.hours} hour(s), the pattern of an exchange or service wallet.`);
+    if (data.solscan) lines.push(`Solscan: ${data.solscan}`);
+  } else if (tool === "read_transaction") {
+    const result = data.result === "success" ? "Succeeded." : `Result: ${data.result ?? "unknown"}.`;
+    const payer = data.fee_payer ? ` Fee payer: ${data.fee_payer}${(data.signers ?? []).includes(data.fee_payer) ? " (signed)" : ""}.` : "";
+    lines.push(`${result}${payer}`);
+    for (const s of data.sent ?? []) {
+      const tokens = (s.tokens ?? []).map((t: any) => `${t.amount} ${t.symbol ?? t.token}`).join(", ");
+      lines.push(`${s.wallet} sent ${[s.sol && Number(s.sol) > 0 ? `${s.sol} SOL` : "", tokens].filter(Boolean).join(" and ") || "nothing measurable"}${s.other_side ? ` (to ${s.other_side})` : ""}.`);
     }
+    if (Array.isArray(data.programs) && data.programs.length) lines.push(`Programs: ${data.programs.join(", ")}.`);
+    if (data.solscan) lines.push(`Solscan: ${data.solscan}`);
   } else if (typeof data.summary === "string" && data.summary) {
     const verdict = typeof data.verdict === "string" ? data.verdict : "";
     lines.push(verdict && !data.summary.startsWith(verdict) ? `${verdict}: ${data.summary}` : data.summary);

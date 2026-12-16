@@ -39,7 +39,7 @@ export function scoreFirstWallet(tokens = loadFirstWallet().tokens) {
 
 async function refresh(ownerKey: string) {
   const data = loadFirstWallet();
-  const url = "https://solana-pulse-gateway-1021990235790.us-central1.run.app/api/tools/token_safety";
+  const url = "https://solana.pulsegateway.dev/api/tools/token_safety";
   for (const [i, t] of data.tokens.entries()) {
     const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json", "x-api-key": ownerKey }, body: JSON.stringify({ token: t.mint }) });
     if (res.ok) {
