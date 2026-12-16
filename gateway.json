@@ -1,9 +1,12 @@
 {
-  "_about": "The one place the hosted Pulse addresses live. To move the service: put the old address in 'previous', set the new one, run `npm run sync-gateway`, commit. Every file in 'files' follows; tests/gateway-url.test.ts fails if any copy drifts. The profile README and the portfolio site read this file too (their own update jobs replace any 'previous' address with the current one).",
+  "_about": "The one place the hosted Pulse addresses live. To move a service: add its current address to 'previous' ({\"url\": old, \"now\": \"solana\" or \"base\"}), set the new address, commit and push to main. .github/workflows/move-gateway.yml then copies it into every file in 'files' (npm run sync-gateway), raises the version of each package that changed, runs the tests, commits, and starts the npm, PyPI, Agent Kit and MCP Registry publishes. The profile README and the portfolio site read this file on their own scheduled runs. tests/gateway-url.test.ts fails if any copy drifts.",
   "solana": "https://solana.pulsegateway.dev",
   "base": "https://base.pulsegateway.dev",
   "previous": [
-    "https://solana-pulse-gateway-1021990235790.us-central1.run.app"
+    {
+      "url": "https://solana-pulse-gateway-1021990235790.us-central1.run.app",
+      "now": "solana"
+    }
   ],
   "files": [
     "README.md",

@@ -8,8 +8,20 @@ import { join } from "node:path";
 const root = new URL("../", import.meta.url).pathname;
 const gw = JSON.parse(readFileSync(join(root, "gateway.json"), "utf8"));
 
-test("every file listed in gateway.json carries the current address", () => {
-  for (const file of gw.files) assert.ok(readFileSync(join(root, file), "utf8").includes(gw.solana), `${file} lacks ${gw.solana}`);
+const oldUrls: string[] = gw.previous
+  .map((p: string | { url: string; now: string }) => (typeof p === "string" ? { url: p, now: "solana" } : p))
+  .filter((p: { url: string; now: string }) => p.url && p.url !== gw[p.now])
+  .map((p: { url: string }) => p.url);
+
+test("every file listed in gateway.json carries a current address", () => {
+  for (const file of gw.files) {
+    const text = readFileSync(join(root, file), "utf8");
+    assert.ok(text.includes(gw.solana) || text.includes(gw.base), `${file} names neither ${gw.solana} nor ${gw.base}`);
+  }
+});
+
+test("each old address names a service gateway.json knows", () => {
+  for (const p of gw.previous) if (typeof p !== "string") assert.ok(["solana", "base"].includes(p.now), JSON.stringify(p));
 });
 
 test("no package, template, example or README points at an old address", () => {
@@ -24,6 +36,6 @@ test("no package, template, example or README points at an old address", () => {
       return statSync(join(root, p)).isDirectory() ? walk(p) : [p];
     });
   const scanned = [...dirs.flatMap(walk), ...files.filter((f) => { try { return statSync(join(root, f)).isFile(); } catch { return false; } })];
-  const stale = scanned.filter((f) => gw.previous.some((old: string) => old !== gw.solana && readFileSync(join(root, f), "utf8").includes(old)));
+  const stale = scanned.filter((f) => oldUrls.some((old) => readFileSync(join(root, f), "utf8").includes(old)));
   assert.deepEqual(stale, [], "run: npm run sync-gateway");
 });

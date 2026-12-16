@@ -1,0 +1,69 @@
+# One file moves everything: when gateway.json changes on main, this copies the new address into every file it lists,
+# raises the version of each package whose published files changed, runs the full tests, commits, and starts the
+# publishes (npm + PyPI, the Agent Kit plugin, the MCP Registry). Each publish skips a version that's already out.
+# A push made with this workflow's token doesn't start other workflows, but a manual start (workflow_dispatch) does,
+# so the publishes are started by name below.
+# The profile README and the portfolio site read gateway.json on their own schedules (3 times a day). To refresh them
+# at once too, add a repo secret PAGES_TOKEN: a fine-grained token with Actions read/write on Timothymycompc/timothymycompc
+# and Timothymycompc/Timothymycompc.github.io.
+name: Move gateway address
+on:
+  push:
+    branches: [main]
+    paths: [gateway.json]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency: move-gateway
+
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    env:
+      PAGES_TOKEN: ${{ secrets.PAGES_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Copy the address into every file
+        run: node scripts/sync-gateway.mjs
+      - name: Anything changed?
+        id: diff
+        run: |
+          CHANGED=$(git diff --name-only | tr '\n' ' ')
+          echo "changed=$CHANGED" >> "$GITHUB_OUTPUT"
+          if [ -z "$CHANGED" ]; then echo "Every file already carries the current address; nothing to publish."; fi
+      - name: Raise the versions of packages that changed
+        if: steps.diff.outputs.changed != ''
+        env:
+          CHANGED: ${{ steps.diff.outputs.changed }}
+        run: node scripts/bump-changed.mjs $CHANGED
+      - name: Full tests
+        if: steps.diff.outputs.changed != ''
+        run: npm ci && npm run check && npm test
+      - name: Commit
+        if: steps.diff.outputs.changed != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Move: copy the address from gateway.json into every file; raise changed package versions"
+          git push
+      - name: Start the publishes
+        if: steps.diff.outputs.changed != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run publish-packages.yml --ref main
+          gh workflow run publish-agent-kit.yml --ref main
+          gh workflow run publish-mcp.yml --ref main
+      - name: Refresh the profile and portfolio now (only with PAGES_TOKEN)
+        if: env.PAGES_TOKEN != ''
+        env:
+          GH_TOKEN: ${{ secrets.PAGES_TOKEN }}
+        run: |
+          gh workflow run stats.yml -R Timothymycompc/timothymycompc
+          gh workflow run portfolio-stats.yml -R Timothymycompc/Timothymycompc.github.io
