@@ -21,11 +21,14 @@ concurrency: move-gateway
 
 jobs:
   move:
+    # Only main moves the address. No token is stored on checkout and no secret is in the job's environment, so the
+    # dependencies npm installs and the tests run can't read one; each token appears only in the step that uses it.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    env:
-      PAGES_TOKEN: ${{ secrets.PAGES_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -47,11 +50,14 @@ jobs:
         run: npm ci && npm run check && npm test
       - name: Commit
         if: steps.diff.outputs.changed != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "Move: copy the address from gateway.json into every file; raise changed package versions"
-          git push
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" HEAD:main
       - name: Start the publishes
         if: steps.diff.outputs.changed != ''
         env:
@@ -61,9 +67,9 @@ jobs:
           gh workflow run publish-agent-kit.yml --ref main
           gh workflow run publish-mcp.yml --ref main
       - name: Refresh the profile and portfolio now (only with PAGES_TOKEN)
-        if: env.PAGES_TOKEN != ''
         env:
           GH_TOKEN: ${{ secrets.PAGES_TOKEN }}
         run: |
+          if [ -z "$GH_TOKEN" ]; then echo "No PAGES_TOKEN; the profile and portfolio follow on their next scheduled run."; exit 0; fi
           gh workflow run stats.yml -R Timothymycompc/timothymycompc
           gh workflow run portfolio-stats.yml -R Timothymycompc/Timothymycompc.github.io
