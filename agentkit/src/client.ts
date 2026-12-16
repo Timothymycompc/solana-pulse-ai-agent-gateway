@@ -2,7 +2,7 @@
 // PULSE_URL). Without a key each tool gives 25 free calls a day; past that Pulse answers 402 and this returns the x402
 // payment terms instead of throwing.
 export const DEFAULT_URL = "https://solana.pulsegateway.dev";
-export const PACKAGE_VERSION = "0.1.0";
+export const PACKAGE_VERSION = "0.1.2";
 
 export interface PulseConfig {
   /** Pulse API key. Default: the PULSE_API_KEY environment variable. */

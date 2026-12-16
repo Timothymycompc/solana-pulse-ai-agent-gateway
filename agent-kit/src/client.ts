@@ -4,7 +4,7 @@
 import { PULSE_VERSION } from "./tools.generated";
 
 export const DEFAULT_URL = "https://solana.pulsegateway.dev";
-export const PLUGIN_VERSION = "0.1.1";
+export const PLUGIN_VERSION = "0.1.2";
 const FREE_CALLS = 25;
 
 type AgentLike = { config?: { OTHER_API_KEYS?: Record<string, string> } } | undefined;

@@ -52,10 +52,12 @@ function currentVersion(pkg) {
 function setVersion(pkg, v) {
   for (const f of pkg.json) {
     if (!existsSync(new URL(f, root))) continue;
-    const d = JSON.parse(read(f));
-    d.version = v;
-    if (d.packages?.[""]) d.packages[""].version = v;
-    write(f, JSON.stringify(d, null, 2) + "\n");
+    // Only the version lines change, so each file keeps its own layout: the top-level "version", and in a lockfile
+    // the root package's entry under "packages" > "".
+    let s = read(f).replace(/^(  "version": ")[^"]+(")/m, `$1${v}$2`);
+    s = s.replace(/("packages": \{\s*"": \{[^{}]*?"version": ")[^"]+(")/, `$1${v}$2`);
+    if (JSON.parse(s).version !== v) throw new Error(`${f}: couldn't set the version`);
+    write(f, s);
   }
   for (const [f, re] of pkg.consts) write(f, read(f).replace(re, `$1${v}$3`));
 }
