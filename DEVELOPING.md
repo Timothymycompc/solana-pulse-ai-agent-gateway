@@ -113,10 +113,10 @@ The address lives in one file: `gateway.json`. To move a service, add its curren
 (`{"url": "<old>", "now": "solana"}` or `"now": "base"`), set the new address, commit and push to main. That's all:
 `.github/workflows/move-gateway.yml` then copies it into every file listed in `files`, gives each package whose
 published files changed a new patch version (`scripts/bump-changed.mjs`, one above both the repo's and the registry's
-version), runs the full tests, commits, and starts the npm, PyPI, Agent Kit and MCP Registry publishes. The profile
+version), runs the full tests, commits, and starts the npm, PyPI and MCP Registry publishes. The profile
 README and the portfolio site read the same file on their scheduled runs. `tests/gateway-url.test.ts` fails if any
 copy is left behind. To do the copy by hand: `npm run sync-gateway`.
 
 Publishing needs each package's trusted publisher set up once, with the permission "npm publish" (not "stage
-publish"): solana-pulse, agentkit-solana-pulse and elizaos-plugin-solana-pulse trust `publish-packages.yml`;
-solana-agent-kit-plugin-pulse trusts `publish-agent-kit.yml`; PyPI's solana-pulse trusts `publish-packages.yml`.
+publish"): every npm package (solana-pulse, agentkit-solana-pulse, elizaos-plugin-solana-pulse,
+solana-agent-kit-plugin-pulse) and PyPI's solana-pulse trust the same file, `publish-packages.yml`.

@@ -2,16 +2,18 @@
 #   js/            -> npm  solana-pulse
 #   agentkit/      -> npm  agentkit-solana-pulse
 #   eliza-plugin/  -> npm  elizaos-plugin-solana-pulse
+#   agent-kit/     -> npm  solana-agent-kit-plugin-pulse (first checks its tool list is current with the gateway)
 #   python/        -> PyPI solana-pulse
 # No tokens. npm and PyPI accept GitHub's identity token (OIDC) for this repo and this workflow file once it's set up:
-# npm under each package's Settings > Trusted Publisher; PyPI under "Publishing" (a pending publisher works before the
+# npm under each package's Settings > Trusted Publisher (every npm package names THIS file, publish-packages.yml, with the
+# permission "npm publish"); PyPI under "Publishing" (a pending publisher works before the
 # first release). Each job skips when that version is already published. Pushes publish only once the repo variable
 # PUBLISH_PACKAGES is "true" (set after that one-time setup); a manual run always tries.
 name: Publish packages
 on:
   push:
     branches: [main]
-    paths: [js/package.json, agentkit/package.json, eliza-plugin/package.json, python/pyproject.toml]
+    paths: [js/package.json, agentkit/package.json, eliza-plugin/package.json, agent-kit/package.json, python/pyproject.toml]
   workflow_dispatch:
 
 permissions:
@@ -25,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        dir: [js, agentkit, eliza-plugin]
+        dir: [js, agentkit, eliza-plugin, agent-kit]
     defaults:
       run:
         working-directory: ${{ matrix.dir }}
@@ -42,6 +44,10 @@ jobs:
           if npm view "$NAME@$VERSION" version >/dev/null 2>&1; then
             echo "$NAME@$VERSION is already on npm; bump the version to publish."; echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
+      - name: Agent Kit only - check the tool list is current with the gateway
+        if: steps.check.outputs.skip != 'true' && matrix.dir == 'agent-kit'
+        working-directory: .
+        run: npm ci && npx tsx --test tests/agent-kit.test.ts
       - name: Build, test and publish
         if: steps.check.outputs.skip != 'true'
         env:
