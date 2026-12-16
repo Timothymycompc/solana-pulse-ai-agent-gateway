@@ -107,6 +107,16 @@ describe("answers from real Pulse data", () => {
     assert.equal(seen[0].body.signature, V1_SIGNATURE);
   });
 
+  it("a token's self-chosen symbol is never shown without its mint, and invisible characters are removed", async () => {
+    // The symbol below is a real one Pulse returned for a token held at the USDC mint address: a Hangul filler and a
+    // soft hyphen hidden in "USDD", made to pass for a stablecoin.
+    const spoof = { token: "Gf2jmXU4MQjTouTz1PVHKAcF4KktRTFf8qwRyfd7VZpz", symbol: "\u115fUSD\u00adD", amount: "128.093066691" };
+    answer = () => new Response(JSON.stringify({ result: "success", fee_payer: "A", signers: ["A"], sent: [{ wallet: "A", sol: "0", tokens: [spoof], other_side: "B" }], programs: [] }), { status: 200 });
+    const { said } = await run("PULSE_READ_TRANSACTION", `what did ${V1_SIGNATURE} do`);
+    assert.match(said[0], /A sent 128\.093066691 of "USDD" \(mint Gf2jmXU4MQjTouTz1PVHKAcF4KktRTFf8qwRyfd7VZpz\) \(to B\)\./);
+    assert.ok(!/[\u115f\u00ad]/.test(said[0]));
+  });
+
   it("check_address says what the address is, from Pulse's own words", async () => {
     const { said } = await run("PULSE_CHECK_ADDRESS", "what is EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v");
     assert.match(said[0], /^EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v is a token's own address \(mint\)\./);
