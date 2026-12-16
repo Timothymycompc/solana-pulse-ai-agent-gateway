@@ -59,7 +59,12 @@ jobs:
           npm install --no-audit --no-fund
           npm run build
           npm test
-          npm publish --access public --provenance
+          # A run started right after another can miss a version npm is still processing; npm then refuses it as
+          # already published. That is the outcome we wanted, so it counts as done, not as a failure.
+          if ! npm publish --access public --provenance 2> publish.err; then
+            cat publish.err
+            grep -q "cannot publish over the previously published" publish.err && echo "Already published; nothing to do." || exit 1
+          fi
 
   pypi:
     if: vars.PUBLISH_PACKAGES == 'true' || github.event_name == 'workflow_dispatch'
