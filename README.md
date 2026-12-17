@@ -3,13 +3,13 @@
 [![Solana Pulse: agent safety layer MCP connector – tool definition quality and endpoint health on Glama](https://glama.ai/mcp/connectors/io.github.Timothymycompc/solana-pulse-gateway/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.Timothymycompc/solana-pulse-gateway)
 [![mcptry](https://mcptry.com/badge/io.github.Timothymycompc/solana-pulse-gateway)](https://mcptry.com/servers/io.github.Timothymycompc/solana-pulse-gateway)
 
-> **Moved (2026-12-10):** the hosted service now runs at **https://solana.pulsegateway.dev** (MCP: `https://solana.pulsegateway.dev/mcp`). The old Google Cloud address is gone. The new gateway has 11 tools: check_tx, tx_matches, tx_version, token_safety, find_token, rug_check, token_traders, send_check, check_address, read_transaction and read_wallet. Tools from this repo that are not in that list (convert, fee, why_failed and others) are not hosted right now; this code still runs them if you host it yourself. The client packages (npm and PyPI `solana-pulse`, `agentkit-solana-pulse`) point at the new address from 0.1.1.
+> **Hosted service vs. this repo.** The hosted service at **https://solana.pulsegateway.dev** (MCP: `https://solana.pulsegateway.dev/mcp`) runs 11 tools from a separate build that isn't in this repo (it moved off Google Cloud on 2026-12-10). This repo is the open-source server you can host yourself; it has more tools (listed [below](#tools-in-this-repo-self-hosted)). Where this page describes the hosted service, it says so. The client packages (npm and PyPI `solana-pulse`, `agentkit-solana-pulse`, the elizaOS and Solana Agent Kit plugins) call the hosted service.
 
 **Transaction safety for AI agents on Solana.** It checks transactions before an agent signs them, confirms a transaction does exactly what the agent meant, gives token safety verdicts, explains failures, and converts amounts with real on-chain decimals, so agents stop losing money to hallucinated values.
 
 - **Add it to your AI in a minute** (Claude, ChatGPT, Cursor, VS Code, Codex and more): step-by-step on the [Connect page](https://solana.pulsegateway.dev/#connect)
 - Live: https://solana.pulsegateway.dev
-- MCP endpoint: `POST /mcp` (Streamable HTTP) or `/mcp/sse`
+- MCP endpoint: `POST /mcp` (Streamable HTTP); this repo's server also serves `/mcp/sse`
 - Listed in the official MCP Registry as `io.github.Timothymycompc/solana-pulse-gateway`
 - Open source (MIT) and free to use: every tool gives 25 free calls a day
 - Built on [our principles](PRINCIPLES.md): real data with its source, "unknown" instead of a guess, and no false data on the chain. A safety check doesn't make a token safe, and it can't. It looks for the known ways people get robbed with a token. "SAFE" really means "none of the traps we know about are present." Every rule exists because it matches a real scam.
@@ -52,9 +52,31 @@ Since 2026-09-15 Solana has version 1 transactions (41.9% of non-vote transactio
 | [taurvia](https://github.com/antonpiat/taurvia/issues/86) | Version 1 activity shown as a blank "Transaction" | [PR #93](https://github.com/antonpiat/taurvia/pull/93) |
 | [sol-parser-sdk-nodejs](https://github.com/0xfnzero/sol-parser-sdk-nodejs/issues/4) | `parseTransactionFromRpc` failed on version 1 | [PR #5](https://github.com/0xfnzero/sol-parser-sdk-nodejs/pull/5) |
 
-Hitting the error yourself? The fix page (fix for each library, which versions read version 1) was on the old address and is not hosted right now; the issues and PRs above show each fix.
+Hitting the error yourself? The fix page (fix for each library, which versions read version 1) was on the old address and is not hosted right now; the issues and PRs above show each fix. The hosted [`tx_version`](https://solana.pulsegateway.dev/tools/tx_version) tool tells you a transaction's version and which RPC settings and library versions can read it.
 
 ## Tools
+
+### Hosted at solana.pulsegateway.dev
+
+Prices apply after each tool's 25 free calls a day, in USDC (from the live [`/llms.txt`](https://solana.pulsegateway.dev/llms.txt)). Every input and output is documented at [`/api/tools`](https://solana.pulsegateway.dev/api/tools).
+
+| Tool | Answers | Price |
+|---|---|---|
+| `token_safety` | Is this token safe? | $0.005 |
+| `find_token` | Ticker to token address | $0.005 |
+| `send_check` | Check before sending | $0.01 |
+| `check_address` | What is this address? | $0.01 |
+| `read_transaction` | Who lost and who got money in one transaction | $0.01 |
+| `tx_version` | Which transaction version is this? | $0.01 |
+| `read_wallet` | Where did the money go? | $0.02 |
+| `check_tx` | Safe to sign? | $0.02 |
+| `tx_matches` | Does it do what I asked? | $0.02 |
+| `rug_check` | Full rug check of a token | $0.05 |
+| `token_traders` | Who traded this token, and who made money? | $0.05 |
+
+### Tools in this repo (self-hosted)
+
+Prices are this repo's defaults (`server/pricing.ts`). `rug_check`, `send_check`, `check_address`, `read_transaction` and `read_wallet` are hosted-only; `build_tx`, `explain_tx`, `fee`, `wallet`, `trace`, `convert`, `why_failed`, `whats_this`, `token_account`, `balance`, `tokens`, `history` and `blockhash` run only if you host this repo.
 
 | Tool | Prevents | Price |
 |---|---|---|
@@ -80,7 +102,7 @@ Hitting the error yourself? The fix page (fix for each library, which versions r
 
 Every input and returned field is documented in plain words: what an input is looking for and where to get it, what each returned value is and how it's worked out (`GET /api/tools/<name>`). The tools and their fields were renamed in October 2026 to short, plain names (`preflight_transaction` became `check_tx`, `transaction` became `tx`, `walletChanges` became `balance_changes`). The old tool names and input names still work.
 
-Prices apply only after a tool's 25 free calls for the day. They come from `server/pricing.ts`, the same list the pricing page, `/.well-known/mcp.json` and `/llms.txt` read. Pay in USDC on Solana or Base.
+In this repo, prices apply only after a tool's 25 free calls for the day. They come from `server/pricing.ts`, the same list the pricing page, `/.well-known/mcp.json` and `/llms.txt` read. Pay in USDC on Solana or Base.
 
 Every tool documents each input (with how to get it) and each returned field (with what it means and exactly how it is computed): `GET /api/tools` and `GET /api/tools/<name>`. `GET /api/tools/<name>/example` returns ready-to-run inputs built from live mainnet data.
 
@@ -115,6 +137,10 @@ Agent templates: [`templates/`](templates/README.md) has five small agents to fo
 
 ## Pricing and payments
 
+**Hosted service:** prices are in the [hosted table above](#hosted-at-solanapulsegatewaydev). It stores each tool call (input, answer, time) and **your IP address for 30 days** (IP addresses since 2026-12-13), and settles payments through Coinbase's or PayAI's x402 facilitator. Full list: [privacy page](https://solana.pulsegateway.dev/privacy).
+
+**This repo's server** (when you host it):
+
 - All calls are rate-limited to 120 requests per minute per IP.
 - Every tool gives each caller 25 free calls a day (reset at 00:00 UTC, counted by a keyed hash of the caller's network, shared across HTTP and MCP), then costs $0.01 USDC per call ($0.02 for `check_tx`, `tx_matches` and `token_safety`). Normal use stays free; payment covers heavy, automated use. Callers using the Solana Foundation's `pay` tool pay from the first call, because its registry (Pay.sh) lists only tools that answer `402`.
 - Payment is per request with [x402](https://github.com/x402-foundation/x402) v2 (scheme `exact`, USDC on Solana mainnet). HTTP answers `402` with a `PAYMENT-REQUIRED` header; MCP returns a PaymentRequired tool result and accepts payment in `_meta["x402/payment"]`. Coinbase's x402 facilitator verifies, settles and pays network fees, with [PayAI's](https://facilitator.payai.network) as a backup if Coinbase can't be reached at startup. Calls that return an error are never charged.
@@ -139,7 +165,7 @@ What I would fix in v1: the server did not store the sign-in messages it issued,
 - **Tool registry (`server/tools/`)**: one definition per tool holds its use-when line, documentation, live example and code. MCP tools, HTTP routes, `/api/tools`, `llms.txt`, `/.well-known/mcp.json` and the playground are all generated from it, so docs cannot drift from behavior.
 - **Transaction analysis (`server/tools/decode.ts`)**: decodes System, SPL Token, Token-2022, Compute Budget, Associated Token Account and Memo instructions, resolves address lookup tables, simulates against live state and computes per-wallet balance changes.
 - **Payments (`server/x402.ts`, `server/meter.ts`, `server/pricing.ts`)**: an admission gate (free tool, owner key, free call, or x402), the official `@x402/express` and `@x402/mcp` integrations, and a revenue ledger of settled payments.
-- **Server**: Node.js, Express, TypeScript on Google Cloud Run, PostgreSQL on Cloud SQL (daily free-call counts, anonymous usage stats, payment ledger).
+- **Server**: Node.js, Express, TypeScript and PostgreSQL (daily free-call counts, anonymous usage stats, payment ledger). It ran on Google Cloud Run with Cloud SQL until December 2026; that project is shut down.
 - **Frontend**: React, Vite, Tailwind with a registry-driven playground.
 
 ## Local development
@@ -170,7 +196,7 @@ npm run everyday       # replay the 200 everyday transactions
 - **Safety checks** (`tests/safety.test.ts`) run against real mainnet transactions recorded in `tests/fixtures/`: a drainer token approval (BLOCK), SOL moved by a hidden extra instruction, a 10x decimals slip, an extra USDC transfer to a stranger (all MISMATCH), plus clean transfers that must pass, including one that creates the recipient's token account.
 - **Free-call metering** (`tests/meter.test.ts`) runs the real SQL on an in-memory Postgres (PGlite): the daily allowance, refunds for failed calls, the daily reset and percent-encoded tool names.
 - **Units** (`tests/units.test.ts`): exact amount math, error explanations and instruction decoding.
-- **Accuracy on real outcomes** (`server/accuracy.ts`, `tests/accuracy.test.ts`): on Google Cloud, Cloud Scheduler samples 100 tokens under 3 days old with at least $10,000 of liquidity from Jupiter's activity lists, records token_safety's full verdict and every check's result, and looks again a week later: did buyers lose most of their money (price or liquidity down 90%+, or RugCheck marks it rugged)? `npm run accuracy` answers four questions: how often each verdict's tokens lost most, how many of the losers were called AVOID or SAFE, which checks carry the signal, and how many well-known tokens are called SAFE.
+- **Accuracy on real outcomes** (`server/accuracy.ts`, `tests/accuracy.test.ts`): Cloud Scheduler on Google Cloud sampled 100 tokens under 3 days old with at least $10,000 of liquidity from Jupiter's activity lists, recorded token_safety's full verdict and every check's result, and looked again a week later: did buyers lose most of their money (price or liquidity down 90%+, or RugCheck marks it rugged)? `npm run accuracy` answers four questions: how often each verdict's tokens lost most, how many of the losers were called AVOID or SAFE, which checks carry the signal, and how many well-known tokens are called SAFE. The sampling job stopped when the Google Cloud project was shut down in December 2026.
 - **Token watch** (`server/watch.ts`, `tests/watch.test.ts`): Pulse keeps re-reading young tokens for 7 days after it first checks them (up to 10 a day from Jupiter's activity lists, plus young tokens people run `token_safety` on): liquidity, price, holders, top-10 share and mint and freeze authority, every 2 hours, in one batched Jupiter lookup and one batched on-chain read. `token_safety` then adds a `history` of what changed since (liquidity pulled, price crashed, an authority moved). It runs in the accuracy tick, so it needs no schedule of its own.
 - **Public track record** (`/track-record`, `GET /api/track-record`, `server/track-record.ts`): the accuracy test's answers and the watch's numbers, by the verdict Pulse gave first. Aggregates and public token addresses only.
 - **Discovery listings** (`tests/discovery.test.ts`): every paid tool's x402 listing passes the Bazaar extension's own validators, and its example is a valid input.
@@ -187,6 +213,8 @@ Glama lists Pulse at 53.9% uptime over 54 days (2026-10-29), and that number is 
 - 2026-09-28 to 10-05 (8 days): billing on the Google Cloud project was off, so Cloud Run refused every request ("billing is disabled for this project").
 
 Since 2026-10-06 there have been only short spells of errors (two days with a few hundred), and none lasting a whole day since 10-18. Since 2026-10-13 a Google Cloud uptime check calls the server every 5 minutes and emails the owner when it's down; it has passed 100% of the time over the 16 days it has data for.
+
+In December 2026 the hosted service moved off Google Cloud to its own server at https://solana.pulsegateway.dev; the numbers above are from the Google Cloud service. Live status: [`/health`](https://solana.pulsegateway.dev/health).
 
 If Pulse was useful to you, a ⭐ on GitHub helps other builders find it.
 
