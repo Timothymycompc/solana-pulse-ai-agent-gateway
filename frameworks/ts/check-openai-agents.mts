@@ -1,6 +1,6 @@
 import { MCPServerStreamableHttp } from "@openai/agents";
-import { report, URL_ } from "./common.mts";
-const pulse = new MCPServerStreamableHttp({ url: URL_, name: "Solana Pulse" });
+import { HEADERS, report, URL_ } from "./common.mts";
+const pulse = new MCPServerStreamableHttp({ url: URL_, name: "Solana Pulse", requestInit: { headers: HEADERS } });
 await pulse.connect(); // then: new Agent({ ..., mcpServers: [pulse] })
 const tools = await pulse.listTools();
 const out = await pulse.callTool("find_token", { name: "BONK" });

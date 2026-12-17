@@ -13,7 +13,7 @@ and `find_token`. Each tool's inputs and outputs: <https://solana.pulsegateway.d
 Each snippet below was checked against the live server on 2026-12-17 by the script next to it: it connects,
 lists the 11 tools, and calls `find_token` once through the framework's own tool wrapper. The line that hands
 the tools to an agent is each framework's standard usage; it wasn't run here, since that needs a model key.
-Run them all yourself with `./check-all.sh`.
+Run them all yourself with `./check-all.sh` (it passed end to end on 2026-12-17).
 
 | Framework | Language | Version tested | Check |
 |---|---|---|---|
@@ -160,6 +160,29 @@ async with streamablehttp_client("https://solana.pulsegateway.dev/mcp") as (read
         tools = (await session.list_tools()).tools   # map these into your framework's tool format
         answer = await session.call_tool("check_tx", {"tx": base64_tx})
 ```
+
+## Using a key
+
+If you were given a Pulse key, send it as an `x-api-key` header (or `Authorization: Bearer <key>`); the key's
+own limits then apply instead of the 25 free calls. Where each framework takes headers:
+
+| Framework | Where the header goes |
+|---|---|
+| Vercel AI SDK | `transport: { type: "http", url, headers: { "x-api-key": KEY } }` |
+| LangChain.js | `{ transport: "http", url, headers: { "x-api-key": KEY } }` |
+| OpenAI Agents SDK (TS) | `new MCPServerStreamableHttp({ url, name, requestInit: { headers: { "x-api-key": KEY } } })` |
+| Mastra | `{ url: new URL(url), requestInit: { headers: { "x-api-key": KEY } } }` |
+| MCP SDK (TS) | `new StreamableHTTPClientTransport(new URL(url), { requestInit: { headers: { "x-api-key": KEY } } })` |
+| LangChain (Python) | `{"transport": "streamable_http", "url": url, "headers": {"x-api-key": KEY}}` |
+| OpenAI Agents SDK (Python) | `params={"url": url, "headers": {"x-api-key": KEY}}` |
+| PydanticAI | `MCPToolset(url, headers={"x-api-key": KEY})` |
+| Google ADK | `StreamableHTTPConnectionParams(url=url, headers={"x-api-key": KEY})` |
+| CrewAI | `{"url": url, "transport": "streamable-http", "headers": {"x-api-key": KEY}}` |
+| Agno | `MCPTools(url=url, transport="streamable-http", headers={"x-api-key": KEY})` |
+| MCP SDK (Python) | `streamablehttp_client(url, headers={"x-api-key": KEY})` |
+
+Every check here reads a key from `PULSE_API_KEY` when it's set, and all 12 passed with one on 2026-12-17.
+Keep the key out of your code and your repo: read it from an environment variable.
 
 ## After the free calls
 
