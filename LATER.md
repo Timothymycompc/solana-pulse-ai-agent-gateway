@@ -164,3 +164,4 @@ Biggest idea: a `trace`/`risk` tool for drained-wallet investigations: lookalike
 3. One front door: a single "is this safe to sign / buy?" check listed first, for agents that won't read 19 tools. Design first (which checks it bundles, price, how it differs from check_tx).
 4. Say "first 25 calls a day free, no payment needed" in every listing; auto-paying clients never find the free calls.
 7. Be the default safety check inside agent toolkits (AgentKit, elizaOS, Solana Agent Kit). Note: the 2026-11 integration offers got 0 callers; build in, don't offer.
+8. Framework kit follow-ups (2026-12-17): test elizaOS's `@elizaos/plugin-mcp` with the hosted server (its community plugin registry is retired, so MCP is the way in); run `frameworks/check-all.sh` end to end, Python half included (each Python check passed on its own, but the free calls ran out before a full run); link frameworks/ from the gateway's Connect section.
