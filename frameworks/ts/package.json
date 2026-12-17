@@ -1,0 +1,17 @@
+{
+  "name": "solana-pulse-framework-checks",
+  "private": true,
+  "type": "module",
+  "description": "Connects each TypeScript agent framework to the hosted Solana Pulse MCP server and makes one real call. Needs Node 22.6+ (runs .mts directly).",
+  "scripts": { "check": "for f in check-*.mts; do node $f || exit 1; done" },
+  "dependencies": {
+    "@ai-sdk/mcp": "2.0.118",
+    "@langchain/core": "1.5.6",
+    "@langchain/mcp-adapters": "2.0.3",
+    "@mastra/mcp": "2.13.1",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@openai/agents": "0.23.2",
+    "ai": "7.1.13",
+    "zod": "4.6.7"
+  }
+}

@@ -8,6 +8,7 @@
 **Transaction safety for AI agents on Solana.** It checks transactions before an agent signs them, confirms a transaction does exactly what the agent meant, gives token safety verdicts, explains failures, and converts amounts with real on-chain decimals, so agents stop losing money to hallucinated values.
 
 - **Add it to your AI in a minute** (Claude, ChatGPT, Cursor, VS Code, Codex and more): step-by-step on the [Connect page](https://solana.pulsegateway.dev/#connect)
+- **Add it to your agent framework**: tested snippets for the Vercel AI SDK, LangChain, OpenAI Agents SDK, Mastra, PydanticAI, Google ADK, CrewAI, Agno and the MCP SDKs in [frameworks/](frameworks/README.md)
 - Live: https://solana.pulsegateway.dev
 - MCP endpoint: `POST /mcp` (Streamable HTTP); this repo's server also serves `/mcp/sse`
 - Listed in the official MCP Registry as `io.github.Timothymycompc/solana-pulse-gateway`
