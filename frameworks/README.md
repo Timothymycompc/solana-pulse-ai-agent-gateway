@@ -8,6 +8,26 @@ What your agent gets: 11 read-only tools, such as `check_tx` (what a transaction
 `tx_matches` (does it do what the user asked), `token_safety`, `rug_check`, `send_check`, `check_address`
 and `find_token`. Each tool's inputs and outputs: <https://solana.pulsegateway.dev/tools>.
 
+## What each tool takes and gives back
+
+| Tool | Give it | Gets back |
+|---|---|---|
+| `check_tx` | `tx` (base64, unsigned is fine) | **OK / REVIEW / BLOCK**: BLOCK means don't sign |
+| `tx_matches` | `tx` + `expected` (token, amount, to) | **MATCH / MISMATCH**: MISMATCH means don't sign |
+| `send_check` | `to` (the address you'd send to) | **OK / REVIEW / BLOCK**: BLOCK means don't send |
+| `token_safety` | `token` (address) | **SAFE / CAUTION / AVOID**, plus `rug_chance` |
+| `rug_check` | `token` (address or ticker) | the same verdict as a written report |
+| `find_token` | `name` ("BONK") | `best` address and `confidence` (`best` is null when it isn't safe to pick one) |
+| `check_address` | `address` | `kind`: wallet, program, token, token account... |
+| `read_transaction` | `signature` | who sent and who received what |
+| `read_wallet` | `wallet` | where the money went, with flags such as sweeper or lookalike address |
+| `token_traders` | `token` | early buyers, snipers and who made money |
+| `tx_version` | `tx_id` or `tx` | its version (legacy, 0 or 1) and which code can read it |
+
+Everything is read-only: nothing is signed or sent. "unknown", an error or a payment-required answer means
+**not checked**, never safe. A clean answer means none of the traps we know about were found, not a promise.
+Have a key? Send it as the `x-api-key` header ([where it goes in each framework](#using-a-key)).
+
 ## Tested
 
 Each snippet below was checked against the live server on 2026-12-17 by the script next to it: it connects,
