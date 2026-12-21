@@ -2,7 +2,7 @@
 // PULSE_URL). Without a key each tool gives 25 free calls a day; past that Pulse answers 402 and this returns the x402
 // payment terms instead of throwing.
 export const DEFAULT_URL = "https://solana.pulsegateway.dev";
-export const PACKAGE_VERSION = "0.1.2";
+export const PACKAGE_VERSION = "0.1.3";
 
 export interface PulseConfig {
   /** Pulse API key. Default: the PULSE_API_KEY environment variable. */
@@ -39,7 +39,7 @@ export async function callPulse(config: PulseConfig, tool: string, input: Record
   try {
     res = await fetch(`${base}/api/tools/${tool}`, {
       method: "POST",
-      headers: { "content-type": "application/json", "user-agent": `agentkit-solana-pulse/${PACKAGE_VERSION}`, ...(key ? { "x-api-key": key } : {}) },
+      headers: { "content-type": "application/json", "user-agent": `agentkit-solana-pulse/${PACKAGE_VERSION}`, "x-pulse-kit": `agentkit-solana-pulse/${PACKAGE_VERSION}`, ...(key ? { "x-api-key": key } : {}) },
       body: JSON.stringify(input),
     });
   } catch (error) {

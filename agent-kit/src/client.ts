@@ -4,7 +4,7 @@
 import { PULSE_VERSION } from "./tools.generated";
 
 export const DEFAULT_URL = "https://solana.pulsegateway.dev";
-export const PLUGIN_VERSION = "0.1.2";
+export const PLUGIN_VERSION = "0.1.3";
 const FREE_CALLS = 25;
 
 type AgentLike = { config?: { OTHER_API_KEYS?: Record<string, string> } } | undefined;
@@ -28,7 +28,7 @@ export async function callPulse(agent: AgentLike, tool: string, input: Record<st
   try {
     res = await fetch(`${base}/api/tools/${tool}`, {
       method: "POST",
-      headers: { "content-type": "application/json", "user-agent": `solana-agent-kit-plugin-pulse/${PLUGIN_VERSION} (pulse ${PULSE_VERSION})`, ...(key ? { "x-api-key": key } : {}) },
+      headers: { "content-type": "application/json", "user-agent": `solana-agent-kit-plugin-pulse/${PLUGIN_VERSION} (pulse ${PULSE_VERSION})`, "x-pulse-kit": `solana-agent-kit-plugin-pulse/${PLUGIN_VERSION}`, ...(key ? { "x-api-key": key } : {}) },
       body: JSON.stringify(body),
     });
   } catch (error) {

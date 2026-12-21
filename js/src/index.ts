@@ -11,7 +11,7 @@ import type { PayOptions } from "./pay";
 export type { PayOptions } from "./pay";
 
 export const DEFAULT_URL = "https://solana.pulsegateway.dev";
-export const VERSION = "0.1.0";
+export const VERSION = "0.1.2";
 
 export interface PulseOptions {
   /** Pulse API key. Default: the PULSE_API_KEY environment variable (Node). */
@@ -84,7 +84,7 @@ export async function callPulse(tool: string, input: Record<string, unknown>, op
   try {
     res = await doFetch(`${baseUrl}/api/tools/${tool}`, {
       method: "POST",
-      headers: { "content-type": "application/json", "user-agent": options.userAgent || `solana-pulse-js/${VERSION}`, ...(key ? { "x-api-key": key } : {}) },
+      headers: { "content-type": "application/json", "user-agent": options.userAgent || `solana-pulse-js/${VERSION}`, "x-pulse-kit": `solana-pulse-js/${VERSION}`, ...(key ? { "x-api-key": key } : {}) },
       body: JSON.stringify({ ...input, network: options.network ?? "mainnet-beta" }),
     });
   } catch (error) {

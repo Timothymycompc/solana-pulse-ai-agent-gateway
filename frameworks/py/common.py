@@ -2,7 +2,8 @@ import json, re, sys
 URL = "https://solana.pulsegateway.dev/mcp"
 # Optional: a Pulse key (PULSE_API_KEY) lifts the 25-free-calls-a-day limit. Without one, the free calls are used.
 import os
-HEADERS = {"x-api-key": os.environ["PULSE_API_KEY"]} if os.environ.get("PULSE_API_KEY") else {}
+# x-pulse-kit marks these runs as our own checks on the gateway's Callers page.
+HEADERS = {"x-pulse-kit": "pulse-frameworks-check/1", **({"x-api-key": os.environ["PULSE_API_KEY"]} if os.environ.get("PULSE_API_KEY") else {})}
 def report(name, tool_names, answer):
     text = answer if isinstance(answer, str) else json.dumps(answer, default=str)
     # A real answer names BONK's mint as "best"; a payment-required answer (x402Version) is not a pass.
