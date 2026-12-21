@@ -4,7 +4,7 @@
 import type { RuntimeLike } from "./types";
 
 export const DEFAULT_URL = "https://solana.pulsegateway.dev";
-export const PLUGIN_VERSION = "0.1.1";
+export const PLUGIN_VERSION = "0.1.2";
 const FREE_CALLS = 25;
 
 export interface Settings {
@@ -52,6 +52,7 @@ export async function callPulse(source: RuntimeLike | Settings | undefined, tool
         "user-agent": `elizaos-plugin-solana-pulse/${PLUGIN_VERSION}`,
         ...(settings.apiKey ? { "x-api-key": settings.apiKey } : {}),
         ...(settings.headers ?? {}),
+        "x-pulse-kit": `elizaos-plugin-solana-pulse/${PLUGIN_VERSION}`,
       },
       body: JSON.stringify(body),
     });

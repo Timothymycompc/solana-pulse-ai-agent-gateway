@@ -1,6 +1,6 @@
 {
   "name": "solana-pulse",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "Check a Solana transaction before you sign it: one call, checkBeforeSign(tx). Mainnet dry run, OK / REVIEW / BLOCK with each wallet's SOL and token changes, and confirms a swap or transfer does exactly what you asked. No dependencies; optional automatic x402 payment with spending caps.",
   "type": "module",
   "main": "dist/index.cjs",

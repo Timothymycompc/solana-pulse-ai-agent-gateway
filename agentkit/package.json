@@ -1,6 +1,6 @@
 {
   "name": "agentkit-solana-pulse",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Coinbase AgentKit action provider for Solana Pulse: check a Solana transaction before the agent signs it (OK, REVIEW or BLOCK from a mainnet dry run), confirm a swap or transfer does exactly what was asked, and sign only when it does.",
   "type": "module",
   "main": "dist/index.cjs",

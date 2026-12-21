@@ -1,5 +1,5 @@
 {
-  "fetched": "2026-12-15T18:07:35.940Z",
+  "fetched": "2026-12-21T05:16:26.257Z",
   "version": "1.0.0",
   "tools": [
     {
@@ -62,7 +62,7 @@
     {
       "name": "send_check",
       "title": "Before sending on Solana: can that address use the money?",
-      "description": "Run before any send to an address someone typed or pasted (an exchange withdrawal, a wallet send, an agent paying someone). Says whether the money can reach someone who can use it: BLOCK for a token's own address, a program, or an account a token owns (where $779k got stuck); BLOCK for a lookalike of an address the sender paid before (address poisoning) or an amount with more decimals than the token has; REVIEW for program-controlled addresses and earlier Pulse cases.",
+      "description": "Run before any send to an address someone typed or pasted (an exchange withdrawal, a wallet send, an agent paying someone). Says whether the money can reach someone who can use it: BLOCK for a token's own address, a program, or an account a token owns (where $779k got stuck); BLOCK when the recipient's account for the token is frozen (the transfer would fail); BLOCK for a lookalike of an address the sender paid before (address poisoning) or an amount with more decimals than the token has; REVIEW for program-controlled addresses and earlier Pulse cases.",
       "price_usdc": "0.01",
       "example": {
         "to": "Brpc8HoPo1d3Uiyo7kbERnjMqwLJJmbWxtwxHxzar6DU",
@@ -86,7 +86,7 @@
             "type": "string"
           },
           "from": {
-            "description": "The sending wallet. Up to its last 25 transactions are read to catch lookalike addresses (about 30 s on the free RPC; fewer when a time limit is set, and the lookalike check says how many). The wallet the money leaves from (an exchange's hot wallet, the user's wallet).",
+            "description": "The sending wallet. Up to its last 25 transactions are read to catch lookalike addresses, for at most 10 s; the lookalike check says how many were read. The wallet the money leaves from (an exchange's hot wallet, the user's wallet).",
             "type": "string"
           },
           "network": {

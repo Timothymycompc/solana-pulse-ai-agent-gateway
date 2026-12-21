@@ -21,7 +21,7 @@ import urllib.error
 import urllib.request
 from typing import Any, Optional
 
-__version__ = "0.1.0"
+__version__ = "0.1.2"
 from .errors import PulseBlocked, PulseError, PulsePaymentRefused, PulsePaymentRequired, PulseUnavailable
 from .pay import Pay
 
@@ -68,7 +68,7 @@ class PulseClient:
     def call(self, tool: str, payload: dict) -> dict:
         """Calls one tool and returns its JSON answer. Raises PulsePaymentRequired on 402 (PulsePaymentRefused when
         `pay` is set and the call couldn't be paid within the caps), PulseUnavailable otherwise."""
-        headers = {"content-type": "application/json", "user-agent": self.user_agent}
+        headers = {"content-type": "application/json", "user-agent": self.user_agent, "x-pulse-kit": f"solana-pulse-python/{__version__}"}
         if self.api_key:
             headers["x-api-key"] = self.api_key
         if self.pay is not None:

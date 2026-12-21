@@ -22,7 +22,7 @@ export async function callPulse(tool: string, input: Record<string, unknown>, fe
   try {
     const res = await fetchFn(`${PULSE_URL}/api/tools/${tool}`, {
       method: "POST",
-      headers: { "content-type": "application/json", "user-agent": "pulse-template/0.1", ...(key ? { "x-api-key": key } : {}) },
+      headers: { "content-type": "application/json", "user-agent": "pulse-template/0.1", "x-pulse-kit": `pulse-template/0.1 (${process.env.npm_package_name ?? "a template"})`, ...(key ? { "x-api-key": key } : {}) },
       body: JSON.stringify(input),
     });
     const data: any = await res.json().catch(() => ({}));
